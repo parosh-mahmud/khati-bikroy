@@ -379,16 +379,24 @@ async function main() {
     }
   }
 
+  const counts = { categories: await db.category.count(), products: await db.product.count() };
+  console.log("Seeded:", counts);
+
+  // Admin account. The "change-me-123" fallback is only allowed on a local DB,
+  // so a hosted database never gets a well-known password.
   const email = process.env.ADMIN_EMAIL ?? "admin@khatibikroy.com";
-  const password = process.env.ADMIN_PASSWORD ?? "change-me-123";
+  const isLocal = /@(localhost|127.0.0.1)[:/]/.test(process.env.DATABASE_URL ?? "");
+  const password = process.env.ADMIN_PASSWORD ?? (isLocal ? "change-me-123" : undefined);
+  if (!password) {
+    console.warn("Skipped admin user: set ADMIN_PASSWORD and re-run the seed to create it.");
+    return;
+  }
   await db.adminUser.upsert({
     where: { email },
     update: {},
     create: { email, name: "Admin", passwordHash: await bcrypt.hash(password, 10) },
   });
-
-  const counts = { categories: await db.category.count(), products: await db.product.count() };
-  console.log("Seeded:", counts, "admin:", email);
+  console.log("Admin:", email);
 }
 
 main()
