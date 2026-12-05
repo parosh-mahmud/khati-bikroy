@@ -1,0 +1,226 @@
+"use server";
+
+import bcrypt from "bcryptjs";
+import { updateTag } from "next/cache";
+import { redirect } from "next/navigation";
+import { z } from "zod";
+import { clearSessionCookie, requireAdmin, setSessionCookie } from "@/lib/auth";
+import { db } from "@/lib/db";
+import { ORDER_STATUSES } from "@/lib/site";
+
+export type ActionState = { error?: string; ok?: boolean } | undefined;
+
+const DUMMY_HASH = bcrypt.hashSync("not-a-real-password", 10);
+
+/* ---------------- Auth ---------------- */
+
+export async function login(_prev: ActionState, formData: FormData): Promise<ActionState> {
+  const email = String(formData.get("email") ?? "").trim().toLowerCase();
+  const password = String(formData.get("password") ?? "");
+  const next = String(formData.get("next") ?? "/admin");
+
+  const admin = await db.adminUser.findUnique({ where: { email } });
+  // always run bcrypt to keep timing similar for unknown emails
+  const ok = await bcrypt.compare(password, admin?.passwordHash ?? DUMMY_HASH);
+  if (!admin || !ok) return { error: "ইমেইল বা পাসওয়ার্ড ভুল" };
+
+  await setSessionCookie({ sub: admin.id, email: admin.email, name: admin.name });
+  redirect(next.startsWith("/admin") ? next : "/admin");
+}
+
+export async function logout() {
+  await clearSessionCookie();
+  redirect("/admin/login");
+}
+
+/* ---------------- Products ---------------- */
+
+const productSchema = z.object({
+  id: z.string().optional(),
+  nameBn: z.string().trim().min(1, "বাংলা নাম দিন"),
+  nameEn: z.string().trim().min(1, "English name required"),
+  slug: z
+    .string()
+    .trim()
+    .toLowerCase()
+    .regex(/^[a-z0-9]+(-[a-z0-9]+)*$/, "Slug: lowercase letters, numbers and dashes only"),
+  categoryId: z.string().min(1, "ক্যাটাগরি বাছুন"),
+  summaryBn: z.string().trim().optional(),
+  descriptionBn: z.string().trim().optional(),
+  origin: z.string().trim().optional(),
+  art: z.string().default("jar"),
+  artColor: z.string().regex(/^#[0-9a-fA-F]{6}$/).default("#C4532E"),
+  isFeatured: z.boolean(),
+  isActive: z.boolean(),
+  sortOrder: z.coerce.number().int().default(0),
+  variants: z
+    .array(
+      z.object({
+        id: z.string().optional(),
+        label: z.string().trim().min(1, "Variant label required"),
+        price: z.coerce.number().int().positive("Price must be > 0"),
+        comparePrice: z.coerce.number().int().positive().nullable().optional(),
+        stock: z.coerce.number().int().min(0),
+      }),
+    )
+    .min(1, "অন্তত একটি সাইজ/দাম দিন"),
+  images: z.array(z.object({ url: z.string().min(1), alt: z.string().optional() })),
+});
+
+export type ProductPayload = z.input<typeof productSchema>;
+
+export async function saveProduct(_prev: ActionState, formData: FormData): Promise<ActionState> {
+  await requireAdmin();
+
+  let parsed;
+  try {
+    parsed = productSchema.safeParse(JSON.parse(String(formData.get("payload"))));
+  } catch {
+    return { error: "Invalid form data" };
+  }
+  if (!parsed.success) return { error: parsed.error.issues[0]?.message ?? "Invalid data" };
+  const { id, variants, images, ...data } = parsed.data;
+  const clean = {
+    ...data,
+    summaryBn: data.summaryBn || null,
+    descriptionBn: data.descriptionBn || null,
+    origin: data.origin || null,
+  };
+
+  const slugTaken = await db.product.findFirst({ where: { slug: clean.slug, NOT: id ? { id } : undefined } });
+  if (slugTaken) return { error: "এই slug আগে থেকেই আছে" };
+
+  const variantRows = variants.map((v, i) => ({
+    label: v.label,
+    price: v.price,
+    comparePrice: v.comparePrice ?? null,
+    stock: v.stock,
+    sortOrder: i,
+  }));
+  const imageRows = images.map((img, i) => ({ url: img.url, alt: img.alt || null, sortOrder: i }));
+
+  if (id) {
+    await db.$transaction(async (tx) => {
+      await tx.product.update({ where: { id }, data: clean });
+      const keepIds = variants.filter((v) => v.id).map((v) => v.id!);
+      await tx.productVariant.deleteMany({ where: { productId: id, id: { notIn: keepIds } } });
+      for (const [i, v] of variants.entries()) {
+        if (v.id) await tx.productVariant.update({ where: { id: v.id }, data: variantRows[i] });
+        else await tx.productVariant.create({ data: { ...variantRows[i], productId: id } });
+      }
+      await tx.productImage.deleteMany({ where: { productId: id } });
+      if (imageRows.length) {
+        await tx.productImage.createMany({ data: imageRows.map((r) => ({ ...r, productId: id })) });
+      }
+    });
+  } else {
+    await db.product.create({
+      data: { ...clean, variants: { create: variantRows }, images: { create: imageRows } },
+    });
+  }
+
+  updateTag("catalog");
+  redirect("/admin/products");
+}
+
+export async function deleteProduct(formData: FormData) {
+  await requireAdmin();
+  const id = String(formData.get("id"));
+  const hasOrders = await db.orderItem.count({ where: { productId: id } });
+  if (hasOrders) {
+    // keep order history intact — just hide it from the store
+    await db.product.update({ where: { id }, data: { isActive: false } });
+  } else {
+    await db.product.delete({ where: { id } });
+  }
+  updateTag("catalog");
+  redirect("/admin/products");
+}
+
+/* ---------------- Categories ---------------- */
+
+const categorySchema = z.object({
+  id: z.string().optional(),
+  nameBn: z.string().trim().min(1),
+  nameEn: z.string().trim().min(1),
+  slug: z.string().trim().toLowerCase().regex(/^[a-z0-9]+(-[a-z0-9]+)*$/),
+  taglineBn: z.string().trim().optional(),
+  art: z.string().default("jar"),
+  sortOrder: z.coerce.number().int().default(0),
+  isActive: z.boolean(),
+});
+
+export async function saveCategory(_prev: ActionState, formData: FormData): Promise<ActionState> {
+  await requireAdmin();
+  const parsed = categorySchema.safeParse({
+    id: formData.get("id") || undefined,
+    nameBn: formData.get("nameBn"),
+    nameEn: formData.get("nameEn"),
+    slug: formData.get("slug"),
+    taglineBn: formData.get("taglineBn") || undefined,
+    art: formData.get("art") || "jar",
+    sortOrder: formData.get("sortOrder") || 0,
+    isActive: formData.get("isActive") === "on",
+  });
+  if (!parsed.success) return { error: "সব তথ্য ঠিকমতো দিন (slug: a-z, 0-9, -)" };
+  const { id, ...data } = parsed.data;
+
+  const slugTaken = await db.category.findFirst({ where: { slug: data.slug, NOT: id ? { id } : undefined } });
+  if (slugTaken) return { error: "এই slug আগে থেকেই আছে" };
+
+  if (id) await db.category.update({ where: { id }, data: { ...data, taglineBn: data.taglineBn ?? null } });
+  else await db.category.create({ data: { ...data, taglineBn: data.taglineBn ?? null } });
+
+  updateTag("catalog");
+  return { ok: true };
+}
+
+export async function deleteCategory(_prev: ActionState, formData: FormData): Promise<ActionState> {
+  await requireAdmin();
+  const id = String(formData.get("id"));
+  const count = await db.product.count({ where: { categoryId: id } });
+  if (count > 0) return { error: `এই ক্যাটাগরিতে ${count}টি পণ্য আছে — আগে সেগুলো সরান` };
+  await db.category.delete({ where: { id } });
+  updateTag("catalog");
+  return { ok: true };
+}
+
+/* ---------------- Orders ---------------- */
+
+const statusSchema = z.object({
+  id: z.string().min(1),
+  status: z.enum(ORDER_STATUSES),
+  adminNote: z.string().trim().max(500).optional(),
+});
+
+export async function updateOrderStatus(_prev: ActionState, formData: FormData): Promise<ActionState> {
+  await requireAdmin();
+  const parsed = statusSchema.safeParse({
+    id: formData.get("id"),
+    status: formData.get("status"),
+    adminNote: formData.get("adminNote") || undefined,
+  });
+  if (!parsed.success) return { error: "Invalid status" };
+  const { id, status, adminNote } = parsed.data;
+
+  await db.$transaction(async (tx) => {
+    const order = await tx.order.findUniqueOrThrow({ where: { id }, include: { items: true } });
+    const wasCancelled = order.status === "CANCELLED";
+    const nowCancelled = status === "CANCELLED";
+
+    // put stock back on cancel, take it again if an order is revived
+    if (wasCancelled !== nowCancelled) {
+      for (const it of order.items) {
+        if (!it.variantId) continue;
+        await tx.productVariant.updateMany({
+          where: { id: it.variantId },
+          data: { stock: nowCancelled ? { increment: it.quantity } : { decrement: it.quantity } },
+        });
+      }
+    }
+    await tx.order.update({ where: { id }, data: { status, adminNote: adminNote ?? null } });
+  });
+
+  updateTag("catalog");
+  return { ok: true };
+}

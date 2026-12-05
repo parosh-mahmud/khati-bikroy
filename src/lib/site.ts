@@ -1,0 +1,50 @@
+export const site = {
+  nameBn: "খাঁটি বিক্রয়",
+  nameEn: "KhatiBikroy",
+  domain: "khatibikroy.com",
+  taglineBn: "দেশের খাঁটি পণ্য, সরাসরি উৎস থেকে",
+  descriptionEn:
+    "Authentic Bangladeshi products — date palm jaggery, mango, honey, ghee, mustard oil, spices and handicrafts — sourced directly from village producers.",
+  url: process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000",
+  phone: process.env.NEXT_PUBLIC_PHONE ?? "01700000000",
+  whatsapp: process.env.NEXT_PUBLIC_WHATSAPP ?? "8801700000000",
+  address: "ঢাকা, বাংলাদেশ",
+  social: {
+    facebook: "https://facebook.com/",
+    instagram: "https://instagram.com/",
+    youtube: "https://youtube.com/",
+  },
+};
+
+/** Delivery pricing (taka). */
+export const delivery = {
+  INSIDE_DHAKA: { labelBn: "ঢাকার ভিতরে", labelEn: "Inside Dhaka", charge: 70, days: "১-২ দিন" },
+  OUTSIDE_DHAKA: { labelBn: "ঢাকার বাইরে", labelEn: "Outside Dhaka", charge: 130, days: "২-৪ দিন" },
+} as const;
+
+export type DeliveryArea = keyof typeof delivery;
+
+export const FREE_SHIPPING_THRESHOLD = 2500;
+
+export const ORDER_STATUSES = [
+  "PENDING",
+  "CONFIRMED",
+  "PROCESSING",
+  "SHIPPED",
+  "DELIVERED",
+  "CANCELLED",
+] as const;
+
+export type OrderStatus = (typeof ORDER_STATUSES)[number];
+
+export const statusLabel: Record<OrderStatus, { bn: string; en: string; tone: string }> = {
+  PENDING: { bn: "অপেক্ষমাণ", en: "Pending", tone: "bg-amber-100 text-amber-800" },
+  CONFIRMED: { bn: "নিশ্চিত", en: "Confirmed", tone: "bg-sky-100 text-sky-800" },
+  PROCESSING: { bn: "প্রস্তুত হচ্ছে", en: "Processing", tone: "bg-indigo-100 text-indigo-800" },
+  SHIPPED: { bn: "পাঠানো হয়েছে", en: "Shipped", tone: "bg-violet-100 text-violet-800" },
+  DELIVERED: { bn: "পৌঁছে গেছে", en: "Delivered", tone: "bg-emerald-100 text-emerald-800" },
+  CANCELLED: { bn: "বাতিল", en: "Cancelled", tone: "bg-rose-100 text-rose-800" },
+};
+
+export const whatsappLink = (text?: string) =>
+  `https://wa.me/${site.whatsapp}${text ? `?text=${encodeURIComponent(text)}` : ""}`;

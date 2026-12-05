@@ -1,7 +1,9 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
-  /* config options here */
+  // Let other devices on the local Wi-Fi use the dev server (HMR, dev assets).
+  // Add your LAN IP here if it changes. Dev-only; ignored in production.
+  allowedDevOrigins: ["192.168.1.81", "192.168.0.21"],
   cacheComponents: true,
   partialPrefetching: true,
   turbopack: {

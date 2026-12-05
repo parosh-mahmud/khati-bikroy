@@ -1,0 +1,86 @@
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import { Card, PageTitle, StatusBadge } from "@/components/admin/AdminUI";
+import { OrderStatusForm } from "@/components/admin/ClientBits";
+import { requireAdmin } from "@/lib/auth";
+import { db } from "@/lib/db";
+import { formatDate } from "@/lib/format";
+import { delivery, type DeliveryArea } from "@/lib/site";
+
+const tk = (n: number) => `৳${n.toLocaleString("en-IN")}`;
+
+export default async function AdminOrderPage(props: PageProps<"/admin/orders/[id]">) {
+  await requireAdmin();
+  const { id } = await props.params;
+  const order = await db.order.findUnique({
+    where: { id },
+    include: { items: { include: { product: { select: { slug: true } } } } },
+  });
+  if (!order) notFound();
+
+  const waPhone = `88${order.phone}`;
+
+  return (
+    <>
+      <Link href="/admin/orders" className="text-sm text-gray-500 hover:text-paddy">← Orders</Link>
+      <PageTitle title={`Order ${order.orderNo}`}>
+        <StatusBadge status={order.status} />
+      </PageTitle>
+
+      <div className="grid gap-6 lg:grid-cols-[2fr_1fr]">
+        <div className="space-y-6">
+          <Card>
+            <h2 className="mb-3 font-semibold">Items</h2>
+            <table className="w-full text-sm">
+              <tbody className="divide-y divide-gray-100">
+                {order.items.map((it) => (
+                  <tr key={it.id}>
+                    <td className="py-2.5">
+                      {it.product ? (
+                        <Link href={`/product/${it.product.slug}`} target="_blank" className="font-medium hover:text-paddy">{it.nameBn}</Link>
+                      ) : (
+                        <span className="font-medium">{it.nameBn}</span>
+                      )}
+                      <p className="text-xs text-gray-500">{it.nameEn} · {it.variantLabel}</p>
+                    </td>
+                    <td className="py-2.5 text-gray-500">{tk(it.unitPrice)} × {it.quantity}</td>
+                    <td className="py-2.5 text-right font-medium">{tk(it.lineTotal)}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+            <dl className="mt-4 space-y-1 border-t border-gray-100 pt-4 text-sm">
+              <div className="flex justify-between"><dt className="text-gray-500">Subtotal</dt><dd>{tk(order.subtotal)}</dd></div>
+              <div className="flex justify-between"><dt className="text-gray-500">Delivery</dt><dd>{tk(order.deliveryCharge)}</dd></div>
+              <div className="flex justify-between text-base font-bold"><dt>Total (COD)</dt><dd>{tk(order.total)}</dd></div>
+            </dl>
+          </Card>
+
+          <Card>
+            <h2 className="mb-3 font-semibold">Customer</h2>
+            <dl className="grid gap-3 text-sm sm:grid-cols-2">
+              <div><dt className="text-xs text-gray-500">Name</dt><dd className="font-medium">{order.customerName}</dd></div>
+              <div>
+                <dt className="text-xs text-gray-500">Phone</dt>
+                <dd className="flex gap-3 font-medium">
+                  <a href={`tel:${order.phone}`} className="text-paddy">{order.phone}</a>
+                  <a href={`https://wa.me/${waPhone}`} target="_blank" rel="noopener noreferrer" className="text-green-600">WhatsApp</a>
+                </dd>
+              </div>
+              <div className="sm:col-span-2"><dt className="text-xs text-gray-500">Address</dt><dd>{order.address}</dd></div>
+              <div><dt className="text-xs text-gray-500">Area</dt><dd>{delivery[order.area as DeliveryArea]?.labelEn ?? order.area}</dd></div>
+              <div><dt className="text-xs text-gray-500">Placed</dt><dd>{formatDate(order.createdAt)}</dd></div>
+              {order.note && <div className="sm:col-span-2"><dt className="text-xs text-gray-500">Customer note</dt><dd>{order.note}</dd></div>}
+            </dl>
+          </Card>
+        </div>
+
+        <Card className="self-start">
+          <h2 className="mb-3 font-semibold">Update</h2>
+          <OrderStatusForm id={order.id} status={order.status} adminNote={order.adminNote} />
+          <p className="mt-3 text-xs text-gray-500">Cancelling returns the items to stock.</p>
+        </Card>
+      </div>
+    </>
+  );
+}

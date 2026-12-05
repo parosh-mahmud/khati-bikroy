@@ -1,36 +1,97 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# খাঁটি বিক্রয় · KhatiBikroy
 
-## Getting Started
+E-commerce web app for selling authentic Bangladeshi products (khejur gur, mango, honey, ghee, mustard oil, spices, pickles, handicrafts) at **khatibikroy.com**.
 
-First, run the development server:
+One Next.js app holds both the storefront and the backend (REST API + admin panel).
+
+## Stack
+
+| Layer | Tech |
+| --- | --- |
+| Framework | Next.js 16 (App Router, Cache Components, Turbopack) + React 19 + TypeScript |
+| Styling | Tailwind CSS v4 (theme tokens in `src/app/globals.css`) |
+| Fonts | Hind Siliguri (Bangla body), Galada (Bangla display), Inter (Latin) |
+| Database | Prisma 7 ORM — SQLite for development (switch to PostgreSQL for production) |
+| Validation | Zod |
+| Cart | Zustand, persisted in `localStorage` |
+| Admin auth | JWT session cookie (jose) + bcrypt passwords |
+
+## Getting started
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+npm install                 # also runs `prisma generate`
+cp .env.example .env        # then edit secrets (AUTH_SECRET, ADMIN_PASSWORD, phone numbers)
+npm run db:migrate          # create the SQLite database
+npm run db:seed             # sample categories, 19 products, admin user
+npm run dev                 # http://localhost:3000
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Admin panel: <http://localhost:3000/admin>. Sign in with `ADMIN_EMAIL` / `ADMIN_PASSWORD` from `.env` (as seeded).
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+### Scripts
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+| Script | What it does |
+| --- | --- |
+| `npm run dev` / `build` / `start` | Next.js dev server / production build / production server |
+| `npm run db:migrate` | Apply schema changes (`prisma migrate dev`) |
+| `npm run db:seed` | Seed sample data + admin user (safe to re-run; keeps edited products) |
+| `npm run db:studio` | Browse the database in Prisma Studio |
+| `npm run db:reset` | Drop and recreate the DB, then seed |
+| `npm run typecheck` / `lint` | TypeScript / ESLint |
 
-## Learn More
+## Project structure
 
-To learn more about Next.js, take a look at the following resources:
+```
+prisma/
+  schema.prisma          Category, Product, ProductVariant, ProductImage, Order, OrderItem, AdminUser, Subscriber
+  seed.ts                sample data
+src/
+  proxy.ts               guards /admin and /api/admin (Next 16 "proxy" = old middleware)
+  app/
+    (shop)/              storefront (header/footer layout)
+      page.tsx           home: hero stories, categories, best sellers, banners, per-category rows
+      products/          all products + search (?q=)
+      collection/[slug]/ category page
+      product/[slug]/    product page with size picker, quick COD order modal, phone/WhatsApp order
+      cart/ checkout/    cart and checkout (no account needed)
+      order/[orderNo]/   order confirmation
+      track-order/       order tracking by order no + phone
+      [slug]/            info pages (about, contact, faq, policies) — text in src/content/pages.ts
+    admin/
+      login/             admin sign-in
+      (panel)/           dashboard, orders (+status), products (CRUD + photo upload), categories
+      actions.ts         Server Actions for all admin mutations
+    api/
+      products, products/[slug], categories     public catalogue (GET)
+      orders (POST), orders/track (GET)         checkout + tracking
+      newsletter (POST)
+      admin/upload (POST)                       image upload (admin only)
+    uploads/[file]/      serves uploaded images
+  components/
+    art/                 original SVG illustrations (products, village scene) used until real photos are uploaded
+    shop/                storefront UI
+    admin/               admin UI
+  lib/
+    db.ts                Prisma client
+    data.ts              cached catalogue queries ("use cache" + cacheTag("catalog"))
+    orders.ts            order validation + creation (prices re-read from DB, stock decremented)
+    auth.ts              admin session helpers
+    site.ts              store settings: name, phone, WhatsApp, delivery charges, free-shipping threshold
+    format.ts            ৳ / Bangla digit formatting, phone normalisation
+  store/cart.ts          client cart
+```
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## Key behaviour
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+- **Ordering**: cash on delivery only. Customers give name, phone and address, with no sign-up. Delivery charge depends on area (inside or outside Dhaka) and is free above the threshold in `src/lib/site.ts`.
+- **Prices are never trusted from the browser**: `/api/orders` reloads variant prices and stock from the DB inside a transaction.
+- **Stock**: deducted when an order is placed and restored when an admin cancels the order.
+- **Caching**: catalogue pages are prerendered and cached. Admin edits call `updateTag("catalog")`, so the store updates right away.
+- **Images**: products with no uploaded photo show an SVG illustration (choose its type and colour in the admin product form).
 
-## Deploy on Vercel
+## Going to production
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+1. Use PostgreSQL. In `prisma/schema.prisma` set `provider = "postgresql"`. Then `npm i @prisma/adapter-pg` and swap the adapter in `src/lib/db.ts` and `prisma/seed.ts`. Then run `prisma migrate dev`.
+2. Image uploads are saved to the local `./uploads` folder. On serverless hosting (e.g. Vercel) replace `src/app/api/admin/upload/route.ts` with S3 / Cloudflare R2 / Cloudinary.
+3. Set strong `AUTH_SECRET` and `ADMIN_PASSWORD`, plus the real `NEXT_PUBLIC_PHONE`, `NEXT_PUBLIC_WHATSAPP` and `NEXT_PUBLIC_SITE_URL`.
+4. Suggested next steps: SMS order confirmation, courier API (Pathao / Steadfast / RedX), bKash/Nagad payments, rate limiting on `/api/orders`, Facebook Pixel.

@@ -1,26 +1,96 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
+/* KhatiBikroy design tokens — earthy village palette */
+@theme {
+  --color-cream: #faf5ea;
+  --color-sand: #f1e7d3;
+  --color-sand-dark: #e4d5b7;
+  --color-paddy: #1f5130;
+  --color-paddy-dark: #143820;
+  --color-paddy-light: #e3ecdf;
+  --color-turmeric: #f2b01e;
+  --color-turmeric-dark: #d99a0b;
+  --color-clay: #c4532e;
+  --color-clay-dark: #a3401f;
+  --color-ink: #2a1a0e;
+  --color-ink-soft: #5c4a3a;
+  --color-whatsapp: #25d366;
 }
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+  --font-sans: var(--font-hind), var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-galada), var(--font-hind), serif;
+  --font-latin: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background: var(--color-cream);
+  color: var(--color-ink);
+}
+
+/* Yellow marker highlight behind a Bangla word (section titles) */
+.marker {
+  background: linear-gradient(
+    100deg,
+    transparent 0.2em,
+    var(--color-turmeric) 0.2em,
+    var(--color-turmeric) calc(100% - 0.2em),
+    transparent calc(100% - 0.2em)
+  );
+  padding: 0 0.35em;
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
+}
+
+/* Hand-drawn circle around a word */
+.circled {
+  position: relative;
+  display: inline-block;
+  padding: 0 0.3em;
+}
+.circled::after {
+  content: "";
+  position: absolute;
+  inset: -0.25em -0.35em;
+  border: 3px solid var(--color-turmeric);
+  border-radius: 50% 45% 55% 48% / 55% 50% 48% 52%;
+  transform: rotate(-3deg);
+  pointer-events: none;
+}
+
+/* Paper grain for cards and banners */
+.grain {
+  background-image: radial-gradient(rgb(42 26 14 / 0.06) 1px, transparent 1px);
+  background-size: 6px 6px;
+}
+
+@keyframes story-progress {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+
+@keyframes toast-in {
+  from {
+    transform: translateY(1rem);
+    opacity: 0;
+  }
+  to {
+    transform: translateY(0);
+    opacity: 1;
+  }
+}
+
+.scrollbar-none {
+  scrollbar-width: none;
+}
+.scrollbar-none::-webkit-scrollbar {
+  display: none;
+}
+
+dialog::backdrop {
+  background: rgb(20 12 6 / 0.55);
 }
