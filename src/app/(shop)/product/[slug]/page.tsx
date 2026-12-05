@@ -10,7 +10,9 @@ import { site } from "@/lib/site";
 
 export async function generateStaticParams() {
   const slugs = await getProductSlugs();
-  return slugs.map((slug) => ({ slug }));
+  // Cache Components needs at least one param. An empty DB (fresh deploy)
+  // prerenders a placeholder that 404s; real slugs render on demand.
+  return slugs.length ? slugs.map((slug) => ({ slug })) : [{ slug: "_" }];
 }
 
 export async function generateMetadata(props: PageProps<"/product/[slug]">): Promise<Metadata> {

@@ -1,6 +1,5 @@
 // KhatiBikroy database schema.
-// Dev uses SQLite. For production switch provider to "postgresql"
-// (and the driver adapter in src/lib/db.ts) — models need no changes.
+// PostgreSQL (local: `npx prisma dev`; production: Neon / Prisma Postgres / Supabase).
 
 generator client {
   provider = "prisma-client"
@@ -8,7 +7,7 @@ generator client {
 }
 
 datasource db {
-  provider = "sqlite"
+  provider = "postgresql"
 }
 
 model Category {

@@ -92,10 +92,10 @@ export async function searchProducts(query: string) {
     where: {
       ...activeProduct,
       OR: [
-        { nameEn: { contains: q } },
-        { nameBn: { contains: q } },
-        { summaryBn: { contains: q } },
-        { origin: { contains: q } },
+        { nameEn: { contains: q, mode: "insensitive" } },
+        { nameBn: { contains: q, mode: "insensitive" } },
+        { summaryBn: { contains: q, mode: "insensitive" } },
+        { origin: { contains: q, mode: "insensitive" } },
       ],
     },
     include: productInclude,

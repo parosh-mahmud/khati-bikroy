@@ -11,7 +11,7 @@ One Next.js app holds both the storefront and the backend (REST API + admin pane
 | Framework | Next.js 16 (App Router, Cache Components, Turbopack) + React 19 + TypeScript |
 | Styling | Tailwind CSS v4 (theme tokens in `src/app/globals.css`) |
 | Fonts | Hind Siliguri (Bangla body), Galada (Bangla display), Inter (Latin) |
-| Database | Prisma 7 ORM — SQLite for development (switch to PostgreSQL for production) |
+| Database | Prisma 7 ORM + PostgreSQL (`@prisma/adapter-pg`) |
 | Validation | Zod |
 | Cart | Zustand, persisted in `localStorage` |
 | Admin auth | JWT session cookie (jose) + bcrypt passwords |
@@ -21,7 +21,7 @@ One Next.js app holds both the storefront and the backend (REST API + admin pane
 ```bash
 npm install                 # also runs `prisma generate`
 cp .env.example .env        # then edit secrets (AUTH_SECRET, ADMIN_PASSWORD, phone numbers)
-npm run db:migrate          # create the SQLite database
+npm run db:migrate          # create tables (needs DATABASE_URL → a Postgres DB; `npx prisma dev` gives a local one)
 npm run db:seed             # sample categories, 19 products, admin user
 npm run dev                 # http://localhost:3000
 ```
@@ -32,7 +32,7 @@ Admin panel: <http://localhost:3000/admin>. Sign in with `ADMIN_EMAIL` / `ADMIN_
 
 | Script | What it does |
 | --- | --- |
-| `npm run dev` / `build` / `start` | Next.js dev server / production build / production server |
+| `npm run dev` / `build` / `start` | Next.js dev server / production build (runs `prisma migrate deploy` first) / production server |
 | `npm run db:migrate` | Apply schema changes (`prisma migrate dev`) |
 | `npm run db:seed` | Seed sample data + admin user (safe to re-run; keeps edited products) |
 | `npm run db:studio` | Browse the database in Prisma Studio |
@@ -91,7 +91,7 @@ src/
 
 ## Going to production
 
-1. Use PostgreSQL. In `prisma/schema.prisma` set `provider = "postgresql"`. Then `npm i @prisma/adapter-pg` and swap the adapter in `src/lib/db.ts` and `prisma/seed.ts`. Then run `prisma migrate dev`.
+1. **Vercel**: create a Postgres DB (Vercel → Storage → Neon, or Prisma Postgres) and connect it to the project, so `DATABASE_URL` (and `DATABASE_URL_UNPOOLED`) are set for Build and Runtime. Add the other env vars from `.env.example`. Every deploy runs `prisma migrate deploy`. Seed once from your PC: put the production `DATABASE_URL` in `.env` and run `npm run db:seed`.
 2. Image uploads are saved to the local `./uploads` folder. On serverless hosting (e.g. Vercel) replace `src/app/api/admin/upload/route.ts` with S3 / Cloudflare R2 / Cloudinary.
 3. Set strong `AUTH_SECRET` and `ADMIN_PASSWORD`, plus the real `NEXT_PUBLIC_PHONE`, `NEXT_PUBLIC_WHATSAPP` and `NEXT_PUBLIC_SITE_URL`.
 4. Suggested next steps: SMS order confirmation, courier API (Pathao / Steadfast / RedX), bKash/Nagad payments, rate limiting on `/api/orders`, Facebook Pixel.

@@ -17,7 +17,7 @@ export default async function AdminOrdersPage(props: PageProps<"/admin/orders">)
 
   const where: Prisma.OrderWhereInput = {
     ...(status ? { status } : {}),
-    ...(q ? { OR: [{ orderNo: { contains: q.toUpperCase() } }, { phone: { contains: q } }, { customerName: { contains: q } }] } : {}),
+    ...(q ? { OR: [{ orderNo: { contains: q.toUpperCase() } }, { phone: { contains: q } }, { customerName: { contains: q, mode: "insensitive" } }] } : {}),
   };
 
   const [orders, counts] = await Promise.all([

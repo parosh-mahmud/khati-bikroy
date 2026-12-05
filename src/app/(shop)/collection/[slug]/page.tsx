@@ -10,7 +10,9 @@ import { bn } from "@/lib/format";
 
 export async function generateStaticParams() {
   const slugs = await getCategorySlugs();
-  return slugs.map((slug) => ({ slug }));
+  // Cache Components needs at least one param. An empty DB (fresh deploy)
+  // prerenders a placeholder that 404s; real slugs render on demand.
+  return slugs.length ? slugs.map((slug) => ({ slug })) : [{ slug: "_" }];
 }
 
 export async function generateMetadata(props: PageProps<"/collection/[slug]">): Promise<Metadata> {
