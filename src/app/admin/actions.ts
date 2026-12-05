@@ -1,5 +1,6 @@
 "use server";
 
+import { timingSafeEqual } from "node:crypto";
 import bcrypt from "bcryptjs";
 import { updateTag } from "next/cache";
 import { redirect } from "next/navigation";
@@ -19,13 +20,37 @@ export async function login(_prev: ActionState, formData: FormData): Promise<Act
   const password = String(formData.get("password") ?? "");
   const next = String(formData.get("next") ?? "/admin");
 
-  const admin = await db.adminUser.findUnique({ where: { email } });
+  let admin = await db.adminUser.findUnique({ where: { email } });
+  if (!admin) admin = await bootstrapFirstAdmin(email, password);
   // always run bcrypt to keep timing similar for unknown emails
   const ok = await bcrypt.compare(password, admin?.passwordHash ?? DUMMY_HASH);
   if (!admin || !ok) return { error: "ইমেইল বা পাসওয়ার্ড ভুল" };
 
   await setSessionCookie({ sub: admin.id, email: admin.email, name: admin.name });
   redirect(next.startsWith("/admin") ? next : "/admin");
+}
+
+/**
+ * First login on a fresh database: when no admin exists yet and the
+ * credentials match ADMIN_EMAIL / ADMIN_PASSWORD from the environment,
+ * create that admin. Lets hosted deploys keep the password only in the
+ * host's (sensitive) env vars instead of running the seed with it.
+ */
+async function bootstrapFirstAdmin(email: string, password: string) {
+  const envEmail = process.env.ADMIN_EMAIL?.trim().toLowerCase();
+  const envPassword = process.env.ADMIN_PASSWORD;
+  if (!envEmail || !envPassword || envPassword.length < 8) return null;
+  if (email !== envEmail || !safeEqual(password, envPassword)) return null;
+  if ((await db.adminUser.count()) > 0) return null;
+  return db.adminUser.create({
+    data: { email, name: "Admin", passwordHash: await bcrypt.hash(password, 10) },
+  });
+}
+
+function safeEqual(a: string, b: string) {
+  const x = Buffer.from(a);
+  const y = Buffer.from(b);
+  return x.length === y.length && timingSafeEqual(x, y);
 }
 
 export async function logout() {
