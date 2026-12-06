@@ -37,11 +37,11 @@ function Hut({ x, y, s = 1 }: { x: number; y: number; s?: number }) {
 }
 
 export function VillageScene({ className, tone = "warm" }: Props) {
-  const ink = tone === "warm" ? "#8A5A2B" : "#B79A72";
+  const ink = tone === "warm" ? "#4F7A3A" : "#A9C08F";
   return (
     <svg viewBox="0 0 1200 320" preserveAspectRatio="xMidYMax slice" className={className} aria-hidden="true" style={{ color: ink }}>
       {/* sun */}
-      <circle cx="930" cy="90" r="46" fill="#F2B01E" opacity="0.35" />
+      <circle cx="930" cy="90" r="46" fill="#E8B523" opacity="0.35" />
       {/* far fields */}
       <path d="M0 230 C200 200 380 215 600 205 C820 195 1000 215 1200 200 V320 H0Z" fill="currentColor" opacity="0.12" />
       {/* birds */}

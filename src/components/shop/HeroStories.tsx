@@ -14,7 +14,7 @@ const stories = [
     text: "শীতের ভোরে গাছি খেজুর গাছ থেকে রসের হাঁড়ি নামান।",
     art: "pot",
     color: "#A0522D",
-    bg: "from-[#3b2a1a] to-[#7a4a22]",
+    bg: "from-[#1b3a22] to-[#4d7f3a]",
     href: "/collection/jaggery",
   },
   {
@@ -23,7 +23,7 @@ const stories = [
     text: "মাটির চুলায় জ্বাল দিয়ে তৈরি হয় ঘন সোনালি ঝোলা গুড়।",
     art: "jar",
     color: "#7A3410",
-    bg: "from-[#5a2a10] to-[#c06a26]",
+    bg: "from-[#26421c] to-[#7c9a2e]",
     href: "/product/khejur-jhola-gur",
   },
   {
@@ -32,7 +32,7 @@ const stories = [
     text: "আরও জ্বাল দিয়ে ছাঁচে ঢেলে বানানো হয় নরম পাটালি।",
     art: "block",
     color: "#9A4A1C",
-    bg: "from-[#46301b] to-[#a86a32]",
+    bg: "from-[#1d3d2e] to-[#4f8a5c]",
     href: "/product/khejur-patali-gur",
   },
   {
@@ -40,7 +40,7 @@ const stories = [
     title: "আপনার দরজায়",
     text: "যত্ন করে প্যাক করে পৌঁছে দিই সারাদেশে — ক্যাশ অন ডেলিভারি।",
     art: "sack",
-    color: "#1F5130",
+    color: "#2D6A3E",
     bg: "from-[#143820] to-[#3f7a4a]",
     href: "/products",
   },

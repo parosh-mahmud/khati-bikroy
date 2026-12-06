@@ -1,19 +1,20 @@
 @import "tailwindcss";
 
-/* KhatiBikroy design tokens — earthy village palette */
+/* KhatiBikroy design tokens — green village palette
+   (paddy fields, banana leaf, mustard flowers, river clay) */
 @theme {
-  --color-cream: #faf5ea;
-  --color-sand: #f1e7d3;
-  --color-sand-dark: #e4d5b7;
-  --color-paddy: #1f5130;
-  --color-paddy-dark: #143820;
-  --color-paddy-light: #e3ecdf;
-  --color-turmeric: #f2b01e;
-  --color-turmeric-dark: #d99a0b;
-  --color-clay: #c4532e;
-  --color-clay-dark: #a3401f;
-  --color-ink: #2a1a0e;
-  --color-ink-soft: #5c4a3a;
+  --color-cream: #f5f8ec; /* rice-paper ivory, green tint — page background */
+  --color-sand: #e6eed6; /* young paddy sage — cards, sections */
+  --color-sand-dark: #cfdcb8; /* dry grass — borders */
+  --color-paddy: #2d6a3e; /* paddy field green — primary */
+  --color-paddy-dark: #1b4729; /* banana leaf shade — hover, footer */
+  --color-paddy-light: #dceccf; /* new shoots — light tints */
+  --color-turmeric: #e8b523; /* mustard flower — accent */
+  --color-turmeric-dark: #c99a0e;
+  --color-clay: #b5532c; /* river clay — sale / discount */
+  --color-clay-dark: #923f1e;
+  --color-ink: #1d2b1c; /* deep forest soil — text */
+  --color-ink-soft: #4b5a46; /* moss — secondary text */
   --color-whatsapp: #25d366;
 }
 
@@ -60,7 +61,7 @@ body {
 
 /* Paper grain for cards and banners */
 .grain {
-  background-image: radial-gradient(rgb(42 26 14 / 0.06) 1px, transparent 1px);
+  background-image: radial-gradient(rgb(29 43 28 / 0.06) 1px, transparent 1px);
   background-size: 6px 6px;
 }
 
@@ -92,5 +93,5 @@ body {
 }
 
 dialog::backdrop {
-  background: rgb(20 12 6 / 0.55);
+  background: rgb(12 24 12 / 0.55);
 }

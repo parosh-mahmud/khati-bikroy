@@ -27,7 +27,7 @@ function EditorialBanner({
   flip?: boolean;
 }) {
   return (
-    <section className="relative my-16 overflow-hidden bg-gradient-to-br from-[#5a3a1c] via-[#8a5a2b] to-[#c48a46] text-cream">
+    <section className="relative my-16 overflow-hidden bg-gradient-to-br from-[#143820] via-[#245a33] to-[#5a8f45] text-cream">
       <VillageScene className="absolute inset-x-0 bottom-0 h-full w-full opacity-30" tone="pale" />
       <Container className={`relative flex flex-col items-center gap-6 py-14 md:flex-row md:py-20 ${flip ? "md:flex-row-reverse" : ""}`}>
         <ProductArt art={art} color={color} backdrop={false} className="h-56 w-56 shrink-0 drop-shadow-2xl md:h-72 md:w-72" />
@@ -60,7 +60,7 @@ export default async function HomePage() {
         <Container>
           <div className="mb-8 flex flex-col justify-between gap-6 md:flex-row md:items-end">
             <div>
-              <h1 className="font-display text-6xl leading-[1.05] text-[#3d1c0c] md:text-8xl">
+              <h1 className="font-display text-6xl leading-[1.05] text-paddy-dark md:text-8xl">
                 দেশের খাঁটি
                 <br />
                 <span className="marker">স্বাদ</span>, ঘরে বসে
@@ -71,7 +71,7 @@ export default async function HomePage() {
             </div>
             <Link
               href="/products"
-              className="inline-flex shrink-0 items-center gap-3 self-start rounded-full bg-[#3d1c0c] px-8 py-4 text-lg font-semibold text-cream transition hover:bg-paddy md:self-auto"
+              className="inline-flex shrink-0 items-center gap-3 self-start rounded-full bg-paddy-dark px-8 py-4 text-lg font-semibold text-cream transition hover:bg-paddy md:self-auto"
             >
               অর্ডার করুন <Icon name="arrow" />
             </Link>

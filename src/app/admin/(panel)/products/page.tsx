@@ -42,7 +42,7 @@ export default async function AdminProductsPage() {
               <tr key={p.id} className="hover:bg-gray-50">
                 <td className="px-4 py-3">
                   <div className="flex items-center gap-3">
-                    <div className="h-12 w-12 shrink-0 overflow-hidden rounded-lg bg-[#faf5ea]">
+                    <div className="h-12 w-12 shrink-0 overflow-hidden rounded-lg bg-cream">
                       {p.images[0] ? (
                         // eslint-disable-next-line @next/next/no-img-element
                         <img src={p.images[0].url} alt="" className="h-full w-full object-cover" />

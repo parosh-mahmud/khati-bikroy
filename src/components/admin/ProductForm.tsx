@@ -254,7 +254,7 @@ export function ProductForm({
 
         <Card>
           <h2 className="mb-3 font-semibold">Fallback illustration</h2>
-          <div className="mx-auto aspect-square w-40 rounded-xl bg-[#faf5ea]">
+          <div className="mx-auto aspect-square w-40 rounded-xl bg-cream">
             <ProductArt art={f.art} color={f.artColor} className="h-full w-full" />
           </div>
           <div className="mt-3 grid grid-cols-2 gap-2">

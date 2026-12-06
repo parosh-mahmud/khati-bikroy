@@ -85,9 +85,9 @@ export function Logo({ light = false }: { light?: boolean }) {
   return (
     <Link href="/" className="group flex items-center gap-2" aria-label={`${site.nameBn} হোম`}>
       <svg viewBox="0 0 40 40" className="h-9 w-9 shrink-0" aria-hidden="true">
-        <circle cx="20" cy="20" r="19" fill={light ? "#FAF5EA" : "#1F5130"} />
-        <path d="M11 28c0-10 6-16 18-16 0 11-6 17-16 17" fill="#F2B01E" />
-        <path d="M11 28l10-10" stroke={light ? "#1F5130" : "#FAF5EA"} strokeWidth="2" strokeLinecap="round" />
+        <circle cx="20" cy="20" r="19" fill={light ? "#F5F8EC" : "#2D6A3E"} />
+        <path d="M11 28c0-10 6-16 18-16 0 11-6 17-16 17" fill="#E8B523" />
+        <path d="M11 28l10-10" stroke={light ? "#2D6A3E" : "#F5F8EC"} strokeWidth="2" strokeLinecap="round" />
       </svg>
       <span className="flex flex-col leading-none">
         <span className={`whitespace-nowrap font-display text-2xl ${light ? "text-cream" : "text-paddy"}`}>{site.nameBn}</span>

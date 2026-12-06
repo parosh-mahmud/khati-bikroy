@@ -32,14 +32,14 @@ function Leaves() {
 function Label({ x, y, w, h, text }: { x: number; y: number; w: number; h: number; text?: string }) {
   return (
     <g>
-      <rect x={x} y={y} width={w} height={h} rx="6" fill="#FAF5EA" />
-      <rect x={x + 4} y={y + 4} width={w - 8} height={h - 8} rx="4" fill="none" stroke="#1F5130" strokeWidth="1.5" strokeDasharray="3 3" />
+      <rect x={x} y={y} width={w} height={h} rx="6" fill="#F5F8EC" />
+      <rect x={x + 4} y={y + 4} width={w - 8} height={h - 8} rx="4" fill="none" stroke="#2D6A3E" strokeWidth="1.5" strokeDasharray="3 3" />
       <text
         x={x + w / 2}
         y={y + h / 2 + 6}
         textAnchor="middle"
         fontSize="17"
-        fill="#1F5130"
+        fill="#2D6A3E"
         style={{ fontFamily: "var(--font-galada), serif" }}
       >
         {text ?? "খাঁটি"}
@@ -113,8 +113,8 @@ function Packet({ color, label }: { color: string; label?: string }) {
       <rect x="74" y="52" width="92" height="12" fill="#CBB993" />
       <circle cx="120" cy="120" r="32" fill={color} />
       <circle cx="112" cy="112" r="8" fill="#fff" opacity="0.3" />
-      <rect x="84" y="160" width="72" height="34" rx="5" fill="#1F5130" />
-      <text x="120" y="183" textAnchor="middle" fontSize="16" fill="#FAF5EA" style={{ fontFamily: "var(--font-galada), serif" }}>
+      <rect x="84" y="160" width="72" height="34" rx="5" fill="#2D6A3E" />
+      <text x="120" y="183" textAnchor="middle" fontSize="16" fill="#F5F8EC" style={{ fontFamily: "var(--font-galada), serif" }}>
         {label ?? "খাঁটি"}
       </text>
     </g>
@@ -128,8 +128,8 @@ function Sack({ color }: { color: string }) {
       <path d="M86 70 C70 110 58 150 64 190 C66 204 80 210 120 210 C160 210 174 204 176 190 C182 150 170 110 154 70Z" fill="none" stroke="#9C8255" strokeWidth="2" strokeDasharray="2 5" />
       <path d="M80 60 q40 -26 80 0 q-40 20 -80 0Z" fill={color} />
       <path d="M86 74 q34 10 68 0" stroke="#7A5C30" strokeWidth="5" fill="none" strokeLinecap="round" />
-      <rect x="92" y="130" width="56" height="40" rx="4" fill="#FAF5EA" opacity="0.9" />
-      <text x="120" y="156" textAnchor="middle" fontSize="15" fill="#1F5130" style={{ fontFamily: "var(--font-galada), serif" }}>
+      <rect x="92" y="130" width="56" height="40" rx="4" fill="#F5F8EC" opacity="0.9" />
+      <text x="120" y="156" textAnchor="middle" fontSize="15" fill="#2D6A3E" style={{ fontFamily: "var(--font-galada), serif" }}>
         দেশি
       </text>
     </g>
@@ -140,7 +140,7 @@ function Cloth({ color }: { color: string }) {
   const layers = [
     { y: 170, c: "#E9DCC0" },
     { y: 140, c: color },
-    { y: 110, c: "#F2B01E" },
+    { y: 110, c: "#E8B523" },
     { y: 80, c: color },
   ];
   return (
@@ -148,10 +148,10 @@ function Cloth({ color }: { color: string }) {
       {layers.map((l, i) => (
         <g key={i}>
           <rect x="54" y={l.y} width="132" height="30" rx="8" fill={l.c} />
-          <path d={`M64 ${l.y + 15} h112`} stroke="#FAF5EA" strokeWidth="2" strokeDasharray="5 4" opacity="0.8" />
+          <path d={`M64 ${l.y + 15} h112`} stroke="#F5F8EC" strokeWidth="2" strokeDasharray="5 4" opacity="0.8" />
         </g>
       ))}
-      <path d="M100 92 l8 -6 l8 6 l-8 6Z M124 92 l8 -6 l8 6 l-8 6Z" fill="#FAF5EA" />
+      <path d="M100 92 l8 -6 l8 6 l-8 6Z M124 92 l8 -6 l8 6 l-8 6Z" fill="#F5F8EC" />
     </g>
   );
 }
@@ -164,8 +164,8 @@ function Pot({ color }: { color: string }) {
       <ellipse cx="96" cy="150" rx="50" ry="48" fill={color} />
       <ellipse cx="96" cy="150" rx="50" ry="48" fill="#fff" opacity="0.08" />
       <rect x="66" y="96" width="60" height="14" rx="5" fill="#7A3A1C" />
-      <path d="M56 150 q40 14 80 0" stroke="#FAF5EA" strokeWidth="3" fill="none" opacity="0.7" />
-      <path d="M58 162 q38 12 76 0" stroke="#FAF5EA" strokeWidth="2" strokeDasharray="4 4" fill="none" opacity="0.6" />
+      <path d="M56 150 q40 14 80 0" stroke="#F5F8EC" strokeWidth="3" fill="none" opacity="0.7" />
+      <path d="M58 162 q38 12 76 0" stroke="#F5F8EC" strokeWidth="2" strokeDasharray="4 4" fill="none" opacity="0.6" />
       <ellipse cx="80" cy="130" rx="10" ry="16" fill="#fff" opacity="0.2" />
     </g>
   );
@@ -197,7 +197,7 @@ export function ProductArt({ art, color = "#C4532E", label, className, backdrop 
     <svg viewBox="0 0 240 240" className={className} role="img" aria-hidden="true">
       {backdrop && (
         <>
-          <circle cx="120" cy="124" r="96" fill="#F1E7D3" />
+          <circle cx="120" cy="124" r="96" fill="#E6EED6" />
           <Leaves />
         </>
       )}
