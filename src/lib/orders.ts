@@ -1,7 +1,7 @@
 import { z } from "zod";
 import { db } from "@/lib/db";
 import { normalizePhone } from "@/lib/format";
-import { delivery, FREE_SHIPPING_THRESHOLD } from "@/lib/site";
+import { delivery, FREE_SHIPPING_THRESHOLD, MANUAL_ORDER_SOURCES } from "@/lib/site";
 
 export const orderInputSchema = z.object({
   name: z.string().trim().min(2, "নাম লিখুন").max(80),
@@ -29,6 +29,16 @@ export const orderInputSchema = z.object({
     .min(1, "কার্ট খালি"),
 });
 
+/** Extra fields only an admin may set, for orders taken by phone, WhatsApp, etc. */
+export const manualOrderSchema = z.object({
+  source: z.enum(MANUAL_ORDER_SOURCES),
+  status: z.enum(["PENDING", "CONFIRMED"]),
+  discount: z.number().int().min(0),
+  deliveryCharge: z.number().int().min(0).max(100_000).optional(), // unset = standard charge
+});
+
+type ManualOrder = z.output<typeof manualOrderSchema> & { createdBy: string };
+
 export type OrderInput = z.input<typeof orderInputSchema>;
 
 export class OrderError extends Error {}
@@ -46,9 +56,10 @@ function makeOrderNo() {
 
 /**
  * Creates an order. Prices are always re-read from the database —
- * never trusted from the client.
+ * never trusted from the client. `manual` must only come from an
+ * authenticated admin action.
  */
-export async function createOrder(raw: unknown) {
+export async function createOrder(raw: unknown, manual?: ManualOrder) {
   const input = orderInputSchema.parse(raw);
 
   // merge duplicate variant lines
@@ -88,7 +99,9 @@ export async function createOrder(raw: unknown) {
     });
 
     const subtotal = lines.reduce((s, l) => s + l.lineTotal, 0);
-    const deliveryCharge = calcDelivery(subtotal, input.area);
+    const deliveryCharge = manual?.deliveryCharge ?? calcDelivery(subtotal, input.area);
+    const discount = manual?.discount ?? 0;
+    if (discount > subtotal) throw new OrderError("ছাড় পণ্যের দামের চেয়ে বেশি হতে পারে না।");
 
     for (const l of lines) {
       await tx.productVariant.update({
@@ -112,7 +125,11 @@ export async function createOrder(raw: unknown) {
         note: input.note || null,
         subtotal,
         deliveryCharge,
-        total: subtotal + deliveryCharge,
+        discount,
+        total: subtotal + deliveryCharge - discount,
+        source: manual?.source,
+        status: manual?.status,
+        createdBy: manual?.createdBy,
         items: { create: lines },
       },
       include: { items: true },

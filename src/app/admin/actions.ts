@@ -7,6 +7,7 @@ import { redirect } from "next/navigation";
 import { z } from "zod";
 import { clearSessionCookie, requireAdmin, setSessionCookie } from "@/lib/auth";
 import { db } from "@/lib/db";
+import { createOrder, manualOrderSchema, OrderError, type OrderInput } from "@/lib/orders";
 import { ORDER_STATUSES } from "@/lib/site";
 
 export type ActionState = { error?: string; ok?: boolean } | undefined;
@@ -211,6 +212,28 @@ export async function deleteCategory(_prev: ActionState, formData: FormData): Pr
 }
 
 /* ---------------- Orders ---------------- */
+
+export type ManualOrderPayload = OrderInput & z.input<typeof manualOrderSchema>;
+
+/** Order taken by phone, WhatsApp, etc. and typed in by an admin. */
+export async function createManualOrder(_prev: ActionState, formData: FormData): Promise<ActionState> {
+  const admin = await requireAdmin();
+
+  let id: string;
+  try {
+    const raw: unknown = JSON.parse(String(formData.get("payload")));
+    const manual = manualOrderSchema.parse(raw);
+    ({ id } = await createOrder(raw, { ...manual, createdBy: admin.email }));
+  } catch (err) {
+    if (err instanceof z.ZodError) return { error: err.issues[0]?.message ?? "Invalid data" };
+    if (err instanceof OrderError) return { error: err.message };
+    console.error("Manual order failed", err);
+    return { error: "Could not save the order. Please try again." };
+  }
+
+  updateTag("catalog"); // stock changed
+  redirect(`/admin/orders/${id}`);
+}
 
 const statusSchema = z.object({
   id: z.string().min(1),

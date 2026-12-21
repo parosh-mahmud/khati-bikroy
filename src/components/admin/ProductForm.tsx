@@ -28,6 +28,29 @@ export type ProductFormValue = {
   images: { url: string; alt: string | null }[];
 };
 
+const MAX_SIDE = 1600;
+
+/** Shrinks big phone photos in the browser so they upload fast and stay under the size limit. */
+async function shrinkPhoto(file: File): Promise<File> {
+  if (file.size < 400 * 1024) return file;
+  try {
+    const bitmap = await createImageBitmap(file);
+    const scale = Math.min(1, MAX_SIDE / Math.max(bitmap.width, bitmap.height));
+    const canvas = document.createElement("canvas");
+    canvas.width = Math.round(bitmap.width * scale);
+    canvas.height = Math.round(bitmap.height * scale);
+    const ctx = canvas.getContext("2d")!;
+    ctx.fillStyle = "#fff"; // JPEG has no transparency
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+    ctx.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+    bitmap.close();
+    const blob = await new Promise<Blob | null>((done) => canvas.toBlob(done, "image/jpeg", 0.85));
+    return blob && blob.size < file.size ? new File([blob], "photo.jpg", { type: blob.type }) : file;
+  } catch {
+    return file; // unreadable here: let the server validate the original
+  }
+}
+
 export function ProductForm({
   initial,
   categories,
@@ -80,19 +103,24 @@ export function ProductForm({
     images,
   };
 
-  async function upload(files: FileList | null) {
-    if (!files?.length) return;
+  async function upload(files: File[]) {
+    if (!files.length) return;
     setUploading(true);
     setUploadError("");
-    for (const file of Array.from(files)) {
-      const body = new FormData();
-      body.append("file", file);
-      const res = await fetch("/api/admin/upload", { method: "POST", body });
-      const data = await res.json().catch(() => ({}));
-      if (res.ok) setImages((p) => [...p, { url: data.url, alt: f.nameBn }]);
-      else setUploadError(data.error ?? "Upload failed");
+    try {
+      for (const file of files) {
+        const body = new FormData();
+        body.append("file", await shrinkPhoto(file));
+        const res = await fetch("/api/admin/upload", { method: "POST", body });
+        const data = await res.json().catch(() => ({}));
+        if (res.ok) setImages((p) => [...p, { url: data.url, alt: f.nameBn }]);
+        else setUploadError(`${file.name}: ${data.error ?? "Upload failed"}`);
+      }
+    } catch {
+      setUploadError("Upload failed. Check your connection and try again.");
+    } finally {
+      setUploading(false);
     }
-    setUploading(false);
   }
 
   return (
@@ -209,14 +237,14 @@ export function ProductForm({
 
         <Card>
           <h2 className="mb-1 font-semibold">Photos</h2>
-          <p className="mb-4 text-xs text-gray-500">JPG/PNG/WEBP, max 5MB. First photo is the main image. Without photos the illustration is shown.</p>
+          <p className="mb-4 text-xs text-gray-500">JPG/PNG/WEBP. Big photos are shrunk automatically. First photo is the main image. Without photos the illustration is shown.</p>
           <div className="grid grid-cols-3 gap-3 md:grid-cols-5">
             {images.map((img, i) => (
               <div key={img.url + i} className="group relative aspect-square overflow-hidden rounded-lg bg-gray-100">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img src={img.url} alt={img.alt} className="h-full w-full object-cover" />
                 {i === 0 && <span className="absolute left-1 top-1 rounded bg-paddy px-1.5 text-[10px] text-white">Main</span>}
-                <div className="absolute inset-x-0 bottom-0 flex justify-between bg-black/60 p-1 text-[11px] text-white opacity-0 group-hover:opacity-100">
+                <div className="absolute inset-x-0 bottom-0 flex justify-between bg-black/60 p-1 text-[11px] text-white md:opacity-0 md:group-hover:opacity-100">
                   <button
                     type="button"
                     disabled={i === 0}
@@ -232,7 +260,13 @@ export function ProductForm({
             ))}
             <label className="grid aspect-square cursor-pointer place-items-center rounded-lg border-2 border-dashed border-gray-300 text-center text-xs text-gray-500 hover:border-paddy">
               {uploading ? "Uploading..." : "+ Upload"}
-              <input type="file" accept="image/jpeg,image/png,image/webp,image/avif" multiple className="hidden" onChange={(e) => upload(e.target.files)} />
+              <input type="file" accept="image/jpeg,image/png,image/webp,image/avif" multiple className="hidden"
+                onChange={(e) => {
+                  const files = Array.from(e.target.files ?? []);
+                  e.target.value = ""; // allow picking the same photo again
+                  void upload(files);
+                }}
+              />
             </label>
           </div>
           {uploadError && <p className="mt-2 text-sm text-clay">{uploadError}</p>}

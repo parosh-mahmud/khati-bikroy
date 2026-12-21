@@ -86,12 +86,13 @@ src/
 - **Ordering**: cash on delivery only. Customers give name, phone and address, with no sign-up. Delivery charge depends on area (inside or outside Dhaka) and is free above the threshold in `src/lib/site.ts`.
 - **Prices are never trusted from the browser**: `/api/orders` reloads variant prices and stock from the DB inside a transaction.
 - **Stock**: deducted when an order is placed and restored when an admin cancels the order.
+- **Phone orders**: Admin → Orders → **+ New order** saves orders taken by phone, WhatsApp or Facebook to the same `Order` table as website orders. `Order.source` tells them apart for reporting.
 - **Caching**: catalogue pages are prerendered and cached. Admin edits call `updateTag("catalog")`, so the store updates right away.
 - **Images**: products with no uploaded photo show an SVG illustration (choose its type and colour in the admin product form).
 
 ## Going to production
 
 1. **Vercel**: create a Postgres DB (Vercel → Storage → Neon, or Prisma Postgres) and connect it to the project, so `DATABASE_URL` (and `DATABASE_URL_UNPOOLED`) are set for Build and Runtime. Add the other env vars from `.env.example`. Every deploy runs `prisma migrate deploy`. Seed once from your PC: put the production `DATABASE_URL` in `.env` and run `npm run db:seed`.
-2. Image uploads are saved to the local `./uploads` folder. On serverless hosting (e.g. Vercel) replace `src/app/api/admin/upload/route.ts` with S3 / Cloudflare R2 / Cloudinary.
+2. Product photos uploaded in the admin are stored in Postgres (`UploadedImage`) and served from `/uploads/<name>` with long-lived caching. For a very large catalogue, move them to object storage by changing `src/app/api/admin/upload/route.ts`.
 3. Set strong `AUTH_SECRET` and `ADMIN_PASSWORD`, plus the real `NEXT_PUBLIC_PHONE`, `NEXT_PUBLIC_WHATSAPP` and `NEXT_PUBLIC_SITE_URL`.
 4. Suggested next steps: SMS order confirmation, courier API (Pathao / Steadfast / RedX), bKash/Nagad payments, rate limiting on `/api/orders`, Facebook Pixel.

@@ -46,5 +46,19 @@ export const statusLabel: Record<OrderStatus, { bn: string; en: string; tone: st
   CANCELLED: { bn: "বাতিল", en: "Cancelled", tone: "bg-rose-100 text-rose-800" },
 };
 
+/** Where an order came from. Everything except WEBSITE is entered by an admin. */
+export const MANUAL_ORDER_SOURCES = ["PHONE", "WHATSAPP", "FACEBOOK", "OTHER"] as const;
+export const ORDER_SOURCES = ["WEBSITE", ...MANUAL_ORDER_SOURCES] as const;
+
+export type OrderSource = (typeof ORDER_SOURCES)[number];
+
+export const sourceLabel: Record<OrderSource, string> = {
+  WEBSITE: "Website",
+  PHONE: "Phone call",
+  WHATSAPP: "WhatsApp",
+  FACEBOOK: "Facebook",
+  OTHER: "Other",
+};
+
 export const whatsappLink = (text?: string) =>
   `https://wa.me/${site.whatsapp}${text ? `?text=${encodeURIComponent(text)}` : ""}`;

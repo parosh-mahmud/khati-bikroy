@@ -73,6 +73,15 @@ model ProductImage {
   @@index([productId])
 }
 
+/// Admin-uploaded photo, served at /uploads/<name>. Kept in the database
+/// because serverless hosts (Vercel) have no writable disk.
+model UploadedImage {
+  name        String   @id // generated file name, e.g. "1765-ab12.webp"
+  contentType String
+  data        Bytes
+  createdAt   DateTime @default(now())
+}
+
 model Order {
   id             String      @id @default(cuid())
   orderNo        String      @unique
@@ -83,9 +92,12 @@ model Order {
   note           String?
   subtotal       Int
   deliveryCharge Int
+  discount       Int         @default(0) // taka off, set by an admin
   total          Int
   paymentMethod  String      @default("COD")
   status         String      @default("PENDING") // PENDING | CONFIRMED | PROCESSING | SHIPPED | DELIVERED | CANCELLED
+  source         String      @default("WEBSITE") // WEBSITE | PHONE | WHATSAPP | FACEBOOK | OTHER
+  createdBy      String? // admin email, for orders entered by hand
   adminNote      String?
   items          OrderItem[]
   createdAt      DateTime    @default(now())
@@ -93,6 +105,7 @@ model Order {
 
   @@index([phone])
   @@index([status])
+  @@index([source])
 }
 
 model OrderItem {

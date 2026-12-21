@@ -5,7 +5,7 @@ import { OrderStatusForm } from "@/components/admin/ClientBits";
 import { requireAdmin } from "@/lib/auth";
 import { db } from "@/lib/db";
 import { formatDate } from "@/lib/format";
-import { delivery, type DeliveryArea } from "@/lib/site";
+import { delivery, sourceLabel, type DeliveryArea, type OrderSource } from "@/lib/site";
 
 const tk = (n: number) => `৳${n.toLocaleString("en-IN")}`;
 
@@ -52,6 +52,7 @@ export default async function AdminOrderPage(props: PageProps<"/admin/orders/[id
             <dl className="mt-4 space-y-1 border-t border-gray-100 pt-4 text-sm">
               <div className="flex justify-between"><dt className="text-gray-500">Subtotal</dt><dd>{tk(order.subtotal)}</dd></div>
               <div className="flex justify-between"><dt className="text-gray-500">Delivery</dt><dd>{tk(order.deliveryCharge)}</dd></div>
+              {order.discount > 0 && <div className="flex justify-between"><dt className="text-gray-500">Discount</dt><dd>−{tk(order.discount)}</dd></div>}
               <div className="flex justify-between text-base font-bold"><dt>Total (COD)</dt><dd>{tk(order.total)}</dd></div>
             </dl>
           </Card>
@@ -70,6 +71,13 @@ export default async function AdminOrderPage(props: PageProps<"/admin/orders/[id
               <div className="sm:col-span-2"><dt className="text-xs text-gray-500">Address</dt><dd>{order.address}</dd></div>
               <div><dt className="text-xs text-gray-500">Area</dt><dd>{delivery[order.area as DeliveryArea]?.labelEn ?? order.area}</dd></div>
               <div><dt className="text-xs text-gray-500">Placed</dt><dd>{formatDate(order.createdAt)}</dd></div>
+              <div>
+                <dt className="text-xs text-gray-500">Source</dt>
+                <dd>
+                  {sourceLabel[order.source as OrderSource] ?? order.source}
+                  {order.createdBy && <span className="text-gray-500"> · added by {order.createdBy}</span>}
+                </dd>
+              </div>
               {order.note && <div className="sm:col-span-2"><dt className="text-xs text-gray-500">Customer note</dt><dd>{order.note}</dd></div>}
             </dl>
           </Card>
