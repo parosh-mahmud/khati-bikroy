@@ -60,5 +60,38 @@ export const sourceLabel: Record<OrderSource, string> = {
   OTHER: "Other",
 };
 
+export const PAYMENT_METHODS = ["COD", "BKASH", "NAGAD", "BANK"] as const;
+
+export type PaymentMethod = (typeof PAYMENT_METHODS)[number];
+
+export const paymentMethodLabel: Record<PaymentMethod, string> = {
+  COD: "Cash",
+  BKASH: "bKash",
+  NAGAD: "Nagad",
+  BANK: "Bank",
+};
+
+/** DUE is a filter covering UNPAID + PARTIAL orders that are not cancelled. */
+export const PAYMENT_STATUSES = ["DUE", "UNPAID", "PARTIAL", "PAID"] as const;
+
+export type PaymentStatus = (typeof PAYMENT_STATUSES)[number];
+
+export const paymentLabel: Record<PaymentStatus, { bn: string; en: string; tone: string }> = {
+  DUE: { bn: "বাকি", en: "Due", tone: "bg-rose-100 text-rose-800" },
+  UNPAID: { bn: "অপরিশোধিত", en: "Unpaid", tone: "bg-rose-100 text-rose-800" },
+  PARTIAL: { bn: "আংশিক", en: "Partly paid", tone: "bg-amber-100 text-amber-800" },
+  PAID: { bn: "পরিশোধিত", en: "Paid", tone: "bg-emerald-100 text-emerald-800" },
+};
+
+type Payable = { total: number; paidAmount: number; status: string };
+
+export function paymentStatus(o: Pick<Payable, "total" | "paidAmount">): Exclude<PaymentStatus, "DUE"> {
+  if (o.paidAmount >= o.total) return "PAID";
+  return o.paidAmount > 0 ? "PARTIAL" : "UNPAID";
+}
+
+/** Money still to collect. Cancelled orders owe nothing. */
+export const orderDue = (o: Payable) => (o.status === "CANCELLED" ? 0 : Math.max(0, o.total - o.paidAmount));
+
 export const whatsappLink = (text?: string) =>
   `https://wa.me/${site.whatsapp}${text ? `?text=${encodeURIComponent(text)}` : ""}`;

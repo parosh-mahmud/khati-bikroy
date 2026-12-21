@@ -2,13 +2,14 @@
 
 import { timingSafeEqual } from "node:crypto";
 import bcrypt from "bcryptjs";
-import { updateTag } from "next/cache";
+import { refresh, updateTag } from "next/cache";
 import { redirect } from "next/navigation";
 import { z } from "zod";
 import { clearSessionCookie, requireAdmin, setSessionCookie } from "@/lib/auth";
 import { db } from "@/lib/db";
+import { toLatinDigits } from "@/lib/format";
 import { createOrder, manualOrderSchema, OrderError, type OrderInput } from "@/lib/orders";
-import { ORDER_STATUSES } from "@/lib/site";
+import { ORDER_STATUSES, PAYMENT_METHODS } from "@/lib/site";
 
 export type ActionState = { error?: string; ok?: boolean } | undefined;
 
@@ -232,7 +233,7 @@ export async function createManualOrder(_prev: ActionState, formData: FormData):
   }
 
   updateTag("catalog"); // stock changed
-  redirect(`/admin/orders/${id}`);
+  redirect(`/admin/orders/${id}/invoice`);
 }
 
 const statusSchema = z.object({
@@ -270,5 +271,32 @@ export async function updateOrderStatus(_prev: ActionState, formData: FormData):
   });
 
   updateTag("catalog");
+  return { ok: true };
+}
+
+const paymentSchema = z.object({
+  id: z.string().min(1),
+  paidAmount: z.string().trim().transform(toLatinDigits).pipe(z.string().regex(/^\d{1,9}$/)).transform(Number),
+  paymentMethod: z.enum(PAYMENT_METHODS),
+});
+
+/** Records how much of an order has been paid in total so far. */
+export async function updateOrderPayment(_prev: ActionState, formData: FormData): Promise<ActionState> {
+  await requireAdmin();
+  const parsed = paymentSchema.safeParse({
+    id: formData.get("id"),
+    // the "Mark fully paid" button sends the order total instead of the typed amount
+    paidAmount: formData.get("payAll") ?? formData.get("paidAmount"),
+    paymentMethod: formData.get("paymentMethod"),
+  });
+  if (!parsed.success) return { error: "Enter the amount as a whole number" };
+  const { id, paidAmount, paymentMethod } = parsed.data;
+
+  const order = await db.order.findUnique({ where: { id }, select: { total: true } });
+  if (!order) return { error: "Order not found" };
+  if (paidAmount > order.total) return { error: `Paid amount can't be more than the total (৳${order.total})` };
+
+  await db.order.update({ where: { id }, data: { paidAmount, paymentMethod } });
+  refresh();
   return { ok: true };
 }

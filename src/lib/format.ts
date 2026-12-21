@@ -32,6 +32,7 @@ export function discountPercent(price: number, compare?: number | null) {
 
 export function formatDate(d: Date | string) {
   return new Date(d).toLocaleString("en-GB", {
+    timeZone: "Asia/Dhaka", // hosted servers run on UTC
     day: "2-digit",
     month: "short",
     year: "numeric",
@@ -39,6 +40,16 @@ export function formatDate(d: Date | string) {
     minute: "2-digit",
   });
 }
+
+/** Start of a "YYYY-MM-DD" day in Bangladesh, or null if invalid. */
+export function dhakaDay(day: string) {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(day)) return null;
+  const d = new Date(`${day}T00:00:00+06:00`);
+  return Number.isNaN(d.getTime()) ? null : d;
+}
+
+/** Today's date in Bangladesh as "YYYY-MM-DD". */
+export const dhakaToday = () => new Date().toLocaleDateString("en-CA", { timeZone: "Asia/Dhaka" });
 
 export function slugify(s: string) {
   return s

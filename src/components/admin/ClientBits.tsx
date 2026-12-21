@@ -1,9 +1,9 @@
 "use client";
 
 import { useActionState } from "react";
-import { deleteCategory, login, saveCategory, updateOrderStatus } from "@/app/admin/actions";
+import { deleteCategory, login, saveCategory, updateOrderPayment, updateOrderStatus } from "@/app/admin/actions";
 import { ART_KEYS } from "@/components/art/ProductArt";
-import { ORDER_STATUSES, statusLabel } from "@/lib/site";
+import { ORDER_STATUSES, PAYMENT_METHODS, paymentMethodLabel, statusLabel } from "@/lib/site";
 import { btnGhost, btnPrimary, inputCls } from "./AdminUI";
 
 export function LoginForm({ next }: { next: string }) {
@@ -51,6 +51,37 @@ export function OrderStatusForm({ id, status, adminNote }: { id: string; status:
       <button disabled={pending} className={`${btnPrimary} w-full`}>
         {pending ? "Saving..." : "Update order"}
       </button>
+    </form>
+  );
+}
+
+export function PaymentForm({ id, total, paidAmount, paymentMethod }: { id: string; total: number; paidAmount: number; paymentMethod: string }) {
+  const [state, action, pending] = useActionState(updateOrderPayment, undefined);
+  return (
+    <form action={action} className="space-y-3">
+      <input type="hidden" name="id" value={id} />
+      <label className="block text-sm">
+        <span className="mb-1 block font-medium">Total paid so far (৳)</span>
+        <input key={paidAmount} name="paidAmount" inputMode="numeric" defaultValue={paidAmount} className={inputCls} />
+      </label>
+      <label className="block text-sm">
+        <span className="mb-1 block font-medium">Paid by</span>
+        <select key={paymentMethod} name="paymentMethod" defaultValue={paymentMethod} className={inputCls}>
+          {PAYMENT_METHODS.map((m) => (
+            <option key={m} value={m}>{paymentMethodLabel[m]}</option>
+          ))}
+        </select>
+      </label>
+      {state?.error && <p role="alert" className="text-sm text-clay">{state.error}</p>}
+      {state?.ok && <p className="text-sm text-paddy">Saved ✓</p>}
+      <button disabled={pending} className={`${btnPrimary} w-full`}>
+        {pending ? "Saving..." : "Save payment"}
+      </button>
+      {paidAmount < total && (
+        <button name="payAll" value={total} disabled={pending} className={`${btnGhost} w-full`}>
+          Mark fully paid (৳{total.toLocaleString("en-IN")})
+        </button>
+      )}
     </form>
   );
 }
@@ -145,6 +176,14 @@ export function ConfirmSubmit({ children, message, className }: { children: Reac
       }}
     >
       {children}
+    </button>
+  );
+}
+
+export function PrintButton() {
+  return (
+    <button type="button" className={btnPrimary} onClick={() => window.print()}>
+      Print / Save PDF
     </button>
   );
 }

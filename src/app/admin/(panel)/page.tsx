@@ -2,21 +2,20 @@ import Link from "next/link";
 import { Card, PageTitle, StatusBadge } from "@/components/admin/AdminUI";
 import { requireAdmin } from "@/lib/auth";
 import { db } from "@/lib/db";
-import { formatDate } from "@/lib/format";
+import { dhakaDay, dhakaToday, formatDate } from "@/lib/format";
 
 const tk = (n: number) => `৳${n.toLocaleString("en-IN")}`;
 
 export default async function AdminDashboard() {
   const admin = await requireAdmin();
 
-  const startOfDay = new Date();
-  startOfDay.setHours(0, 0, 0, 0);
+  const startOfDay = dhakaDay(dhakaToday())!;
 
   const [totalOrders, pending, todayOrders, revenue, products, lowStock, recent] = await Promise.all([
     db.order.count(),
     db.order.count({ where: { status: "PENDING" } }),
     db.order.count({ where: { createdAt: { gte: startOfDay } } }),
-    db.order.aggregate({ _sum: { total: true }, where: { status: "DELIVERED" } }),
+    db.order.aggregate({ _sum: { total: true, paidAmount: true }, where: { status: "DELIVERED" } }),
     db.product.count({ where: { isActive: true } }),
     db.productVariant.findMany({
       where: { stock: { lt: 10 } },
@@ -32,13 +31,14 @@ export default async function AdminDashboard() {
     { label: "Orders today", value: todayOrders, href: "/admin/orders" },
     { label: "All orders", value: totalOrders, href: "/admin/orders" },
     { label: "Delivered revenue", value: tk(revenue._sum.total ?? 0), href: "/admin/orders?status=DELIVERED" },
+    { label: "Delivered, payment due", value: tk((revenue._sum.total ?? 0) - (revenue._sum.paidAmount ?? 0)), href: "/admin/orders?status=DELIVERED&payment=DUE", accent: "text-rose-700" },
     { label: "Active products", value: products, href: "/admin/products" },
   ];
 
   return (
     <>
       <PageTitle title={`Welcome, ${admin.name}`} />
-      <div className="grid grid-cols-2 gap-4 lg:grid-cols-5">
+      <div className="grid grid-cols-2 gap-4 lg:grid-cols-6">
         {stats.map((s) => (
           <Link key={s.label} href={s.href}>
             <Card className="h-full transition hover:ring-paddy/40">

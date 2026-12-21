@@ -1,11 +1,11 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { Card, PageTitle, StatusBadge } from "@/components/admin/AdminUI";
-import { OrderStatusForm } from "@/components/admin/ClientBits";
+import { btnPrimary, Card, PageTitle, PaymentBadge, StatusBadge } from "@/components/admin/AdminUI";
+import { OrderStatusForm, PaymentForm } from "@/components/admin/ClientBits";
 import { requireAdmin } from "@/lib/auth";
 import { db } from "@/lib/db";
 import { formatDate } from "@/lib/format";
-import { delivery, sourceLabel, type DeliveryArea, type OrderSource } from "@/lib/site";
+import { delivery, orderDue, sourceLabel, type DeliveryArea, type OrderSource } from "@/lib/site";
 
 const tk = (n: number) => `৳${n.toLocaleString("en-IN")}`;
 
@@ -24,7 +24,11 @@ export default async function AdminOrderPage(props: PageProps<"/admin/orders/[id
     <>
       <Link href="/admin/orders" className="text-sm text-gray-500 hover:text-paddy">← Orders</Link>
       <PageTitle title={`Order ${order.orderNo}`}>
-        <StatusBadge status={order.status} />
+        <div className="flex items-center gap-3">
+          <StatusBadge status={order.status} />
+          <PaymentBadge order={order} />
+          <Link href={`/admin/orders/${order.id}/invoice`} className={btnPrimary}>Invoice</Link>
+        </div>
       </PageTitle>
 
       <div className="grid gap-6 lg:grid-cols-[2fr_1fr]">
@@ -53,7 +57,9 @@ export default async function AdminOrderPage(props: PageProps<"/admin/orders/[id
               <div className="flex justify-between"><dt className="text-gray-500">Subtotal</dt><dd>{tk(order.subtotal)}</dd></div>
               <div className="flex justify-between"><dt className="text-gray-500">Delivery</dt><dd>{tk(order.deliveryCharge)}</dd></div>
               {order.discount > 0 && <div className="flex justify-between"><dt className="text-gray-500">Discount</dt><dd>−{tk(order.discount)}</dd></div>}
-              <div className="flex justify-between text-base font-bold"><dt>Total (COD)</dt><dd>{tk(order.total)}</dd></div>
+              <div className="flex justify-between text-base font-bold"><dt>Total</dt><dd>{tk(order.total)}</dd></div>
+              <div className="flex justify-between"><dt className="text-gray-500">Paid</dt><dd>{tk(order.paidAmount)}</dd></div>
+              <div className="flex justify-between font-semibold"><dt>Due</dt><dd>{tk(orderDue(order))}</dd></div>
             </dl>
           </Card>
 
@@ -83,11 +89,17 @@ export default async function AdminOrderPage(props: PageProps<"/admin/orders/[id
           </Card>
         </div>
 
-        <Card className="self-start">
-          <h2 className="mb-3 font-semibold">Update</h2>
-          <OrderStatusForm id={order.id} status={order.status} adminNote={order.adminNote} />
-          <p className="mt-3 text-xs text-gray-500">Cancelling returns the items to stock.</p>
-        </Card>
+        <div className="space-y-6 self-start">
+          <Card>
+            <h2 className="mb-3 font-semibold">Payment</h2>
+            <PaymentForm id={order.id} total={order.total} paidAmount={order.paidAmount} paymentMethod={order.paymentMethod} />
+          </Card>
+          <Card>
+            <h2 className="mb-3 font-semibold">Update</h2>
+            <OrderStatusForm id={order.id} status={order.status} adminNote={order.adminNote} />
+            <p className="mt-3 text-xs text-gray-500">Cancelling returns the items to stock.</p>
+          </Card>
+        </div>
       </div>
     </>
   );

@@ -4,10 +4,11 @@ import Link from "next/link";
 import { useActionState, useState } from "react";
 import { createManualOrder, type ManualOrderPayload } from "@/app/admin/actions";
 import { toLatinDigits } from "@/lib/format";
-import { delivery, FREE_SHIPPING_THRESHOLD, MANUAL_ORDER_SOURCES, sourceLabel, type DeliveryArea } from "@/lib/site";
+import { delivery, FREE_SHIPPING_THRESHOLD, MANUAL_ORDER_SOURCES, PAYMENT_METHODS, paymentMethodLabel, sourceLabel, type DeliveryArea } from "@/lib/site";
 import { btnGhost, btnPrimary, Card, inputCls } from "./AdminUI";
 
 type ManualSource = ManualOrderPayload["source"];
+type Method = ManualOrderPayload["paymentMethod"];
 type Option = { id: string; nameBn: string; nameEn: string; label: string; price: number; stock: number };
 
 const tk = (n: number) => `৳${n.toLocaleString("en-IN")}`;
@@ -27,6 +28,8 @@ export function ManualOrderForm({ options }: { options: Option[] }) {
     status: "CONFIRMED" as "PENDING" | "CONFIRMED",
     discount: "",
     deliveryCharge: "",
+    paidAmount: "",
+    paymentMethod: "COD" as Method,
   });
   const [query, setQuery] = useState("");
   const [lines, setLines] = useState<{ variantId: string; quantity: string }[]>([]);
@@ -45,6 +48,8 @@ export function ManualOrderForm({ options }: { options: Option[] }) {
   const autoDelivery = subtotal >= FREE_SHIPPING_THRESHOLD ? 0 : delivery[f.area].charge;
   const deliveryCharge = f.deliveryCharge === "" ? autoDelivery : Number(f.deliveryCharge);
   const discount = Number(f.discount);
+  const total = subtotal + deliveryCharge - discount;
+  const paidAmount = Number(f.paidAmount);
 
   const payload: ManualOrderPayload = {
     name: f.name,
@@ -56,6 +61,8 @@ export function ManualOrderForm({ options }: { options: Option[] }) {
     source: f.source,
     status: f.status,
     discount,
+    paidAmount,
+    paymentMethod: f.paymentMethod,
     deliveryCharge: f.deliveryCharge === "" ? undefined : Number(f.deliveryCharge),
   };
 
@@ -192,11 +199,27 @@ export function ManualOrderForm({ options }: { options: Option[] }) {
             <span className="mb-1 block font-medium">Discount (৳)</span>
             <input className={inputCls} inputMode="numeric" value={f.discount} onChange={(e) => set("discount", digits(e.target.value))} placeholder="0" />
           </label>
+          <div className="grid grid-cols-2 gap-2">
+            <label className="block text-sm">
+              <span className="mb-1 block font-medium">Already paid (৳)</span>
+              <input className={inputCls} inputMode="numeric" value={f.paidAmount} onChange={(e) => set("paidAmount", digits(e.target.value))} placeholder="0" />
+            </label>
+            <label className="block text-sm">
+              <span className="mb-1 block font-medium">Paid by</span>
+              <select className={inputCls} value={f.paymentMethod} onChange={(e) => set("paymentMethod", e.target.value as Method)}>
+                {PAYMENT_METHODS.map((m) => (
+                  <option key={m} value={m}>{paymentMethodLabel[m]}</option>
+                ))}
+              </select>
+            </label>
+          </div>
           <dl className="space-y-1 border-t border-gray-100 pt-4 text-sm">
             <div className="flex justify-between"><dt className="text-gray-500">Subtotal</dt><dd>{tk(subtotal)}</dd></div>
             <div className="flex justify-between"><dt className="text-gray-500">Delivery</dt><dd>{tk(deliveryCharge)}</dd></div>
             {discount > 0 && <div className="flex justify-between"><dt className="text-gray-500">Discount</dt><dd>−{tk(discount)}</dd></div>}
-            <div className="flex justify-between text-base font-bold"><dt>Total (COD)</dt><dd>{tk(subtotal + deliveryCharge - discount)}</dd></div>
+            <div className="flex justify-between text-base font-bold"><dt>Total</dt><dd>{tk(total)}</dd></div>
+            {paidAmount > 0 && <div className="flex justify-between"><dt className="text-gray-500">Paid</dt><dd>{tk(paidAmount)}</dd></div>}
+            <div className="flex justify-between font-semibold"><dt>Due</dt><dd>{tk(total - paidAmount)}</dd></div>
           </dl>
         </Card>
 

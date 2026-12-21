@@ -1,10 +1,21 @@
-import { statusLabel, type OrderStatus } from "@/lib/site";
+import { orderDue, paymentLabel, paymentStatus, statusLabel, type OrderStatus } from "@/lib/site";
 
 export function StatusBadge({ status }: { status: string }) {
   const s = statusLabel[status as OrderStatus] ?? { bn: status, en: status, tone: "bg-gray-100 text-gray-700" };
   return (
     <span className={`inline-flex rounded-full px-2.5 py-0.5 text-xs font-semibold ${s.tone}`}>
       {s.en} · {s.bn}
+    </span>
+  );
+}
+
+export function PaymentBadge({ order }: { order: { total: number; paidAmount: number; status: string } }) {
+  const p = paymentLabel[paymentStatus(order)];
+  const due = orderDue(order);
+  return (
+    <span className={`inline-flex rounded-full px-2.5 py-0.5 text-xs font-semibold ${p.tone}`}>
+      {p.en}
+      {due > 0 && due < order.total && ` · ৳${due.toLocaleString("en-IN")} due`}
     </span>
   );
 }

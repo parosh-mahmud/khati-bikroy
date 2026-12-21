@@ -87,6 +87,9 @@ src/
 - **Prices are never trusted from the browser**: `/api/orders` reloads variant prices and stock from the DB inside a transaction.
 - **Stock**: deducted when an order is placed and restored when an admin cancels the order.
 - **Phone orders**: Admin → Orders → **+ New order** saves orders taken by phone, WhatsApp or Facebook to the same `Order` table as website orders. `Order.source` tells them apart for reporting.
+- **Invoices**: every order has a printable A4 invoice (customer copy + office copy) at `/admin/orders/<id>/invoice`. It opens automatically after an admin creates an order.
+- **Payments**: `Order.paidAmount` holds the money received so far; paid / partly paid / unpaid and the due amount are derived from it (`paymentStatus()`, `orderDue()` in `lib/site.ts`).
+- **Orders PDF**: Admin → Orders → **Download PDF** opens a printable report of every order matching the current filters.
 - **Caching**: catalogue pages are prerendered and cached. Admin edits call `updateTag("catalog")`, so the store updates right away.
 - **Images**: products with no uploaded photo show an SVG illustration (choose its type and colour in the admin product form).
 

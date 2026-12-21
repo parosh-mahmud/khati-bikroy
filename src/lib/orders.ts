@@ -1,7 +1,7 @@
 import { z } from "zod";
 import { db } from "@/lib/db";
 import { normalizePhone } from "@/lib/format";
-import { delivery, FREE_SHIPPING_THRESHOLD, MANUAL_ORDER_SOURCES } from "@/lib/site";
+import { delivery, FREE_SHIPPING_THRESHOLD, MANUAL_ORDER_SOURCES, PAYMENT_METHODS } from "@/lib/site";
 
 export const orderInputSchema = z.object({
   name: z.string().trim().min(2, "নাম লিখুন").max(80),
@@ -35,6 +35,8 @@ export const manualOrderSchema = z.object({
   status: z.enum(["PENDING", "CONFIRMED"]),
   discount: z.number().int().min(0),
   deliveryCharge: z.number().int().min(0).max(100_000).optional(), // unset = standard charge
+  paidAmount: z.number().int().min(0),
+  paymentMethod: z.enum(PAYMENT_METHODS),
 });
 
 type ManualOrder = z.output<typeof manualOrderSchema> & { createdBy: string };
@@ -103,6 +105,10 @@ export async function createOrder(raw: unknown, manual?: ManualOrder) {
     const discount = manual?.discount ?? 0;
     if (discount > subtotal) throw new OrderError("ছাড় পণ্যের দামের চেয়ে বেশি হতে পারে না।");
 
+    const total = subtotal + deliveryCharge - discount;
+    const paidAmount = manual?.paidAmount ?? 0;
+    if (paidAmount > total) throw new OrderError(`পরিশোধিত টাকা মোট ৳${total} এর বেশি হতে পারে না।`);
+
     for (const l of lines) {
       await tx.productVariant.update({
         where: { id: l.variantId },
@@ -126,7 +132,9 @@ export async function createOrder(raw: unknown, manual?: ManualOrder) {
         subtotal,
         deliveryCharge,
         discount,
-        total: subtotal + deliveryCharge - discount,
+        total,
+        paidAmount,
+        paymentMethod: manual?.paymentMethod,
         source: manual?.source,
         status: manual?.status,
         createdBy: manual?.createdBy,

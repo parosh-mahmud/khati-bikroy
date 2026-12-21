@@ -94,7 +94,8 @@ model Order {
   deliveryCharge Int
   discount       Int         @default(0) // taka off, set by an admin
   total          Int
-  paymentMethod  String      @default("COD")
+  paidAmount     Int         @default(0) // taka received so far; due = total - paidAmount
+  paymentMethod  String      @default("COD") // COD | BKASH | NAGAD | BANK
   status         String      @default("PENDING") // PENDING | CONFIRMED | PROCESSING | SHIPPED | DELIVERED | CANCELLED
   source         String      @default("WEBSITE") // WEBSITE | PHONE | WHATSAPP | FACEBOOK | OTHER
   createdBy      String? // admin email, for orders entered by hand
