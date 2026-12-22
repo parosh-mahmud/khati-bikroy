@@ -90,6 +90,7 @@ src/
 - **Invoices**: every order has a printable A4 invoice (customer copy + office copy) at `/admin/orders/<id>/invoice`. It opens automatically after an admin creates an order.
 - **Payments**: `Order.paidAmount` holds the money received so far; paid / partly paid / unpaid and the due amount are derived from it (`paymentStatus()`, `orderDue()` in `lib/site.ts`).
 - **Orders PDF**: Admin → Orders → **Download PDF** opens a printable report of every order matching the current filters.
+- **Admins**: whoever signs in with `ADMIN_EMAIL` / `ADMIN_PASSWORD` is a super admin and can add, disable, reset or delete other admins at `/admin/admins`. Every admin request re-checks the account in the database, so those changes apply immediately.
 - **Caching**: catalogue pages are prerendered and cached. Admin edits call `updateTag("catalog")`, so the store updates right away.
 - **Images**: products with no uploaded photo show an SVG illustration (choose its type and colour in the admin product form).
 

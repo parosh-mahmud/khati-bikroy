@@ -394,7 +394,7 @@ async function main() {
   await db.adminUser.upsert({
     where: { email },
     update: {},
-    create: { email, name: "Admin", passwordHash: await bcrypt.hash(password, 10) },
+    create: { email, name: "Admin", role: "SUPER_ADMIN", passwordHash: await bcrypt.hash(password, 10) },
   });
   console.log("Admin:", email);
 }

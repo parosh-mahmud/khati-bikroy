@@ -30,8 +30,10 @@ export async function login(_prev: ActionState, formData: FormData): Promise<Act
     if (user && ok) admin = user;
   }
   if (!admin) return { error: "ইমেইল বা পাসওয়ার্ড ভুল" };
+  if (!admin.isActive) return { error: "এই অ্যাকাউন্টটি বন্ধ করা হয়েছে" };
 
-  await setSessionCookie({ sub: admin.id, email: admin.email, name: admin.name });
+  await db.adminUser.update({ where: { id: admin.id }, data: { lastLoginAt: new Date() } });
+  await setSessionCookie({ sub: admin.id, email: admin.email, name: admin.name, v: admin.sessionVersion });
   redirect(next.startsWith("/admin") ? next : "/admin");
 }
 
@@ -39,8 +41,8 @@ export async function login(_prev: ActionState, formData: FormData): Promise<Act
 const envValue = (v: string | undefined) => v?.trim().replace(/^(["'])(.*)\1$/, "$2").trim();
 
 /**
- * ADMIN_EMAIL / ADMIN_PASSWORD from the host's env vars always sign in, and
- * become that admin's stored password. So the first login creates the admin
+ * ADMIN_EMAIL / ADMIN_PASSWORD from the host's env vars always sign in as an
+ * active super admin, and become that admin's stored password. So the first login creates the admin
  * on a fresh database, and changing the password in Vercel (then
  * redeploying) resets it. Anyone who can read the env vars can already
  * reach the database, so this grants nothing new.
@@ -56,9 +58,12 @@ async function envAdminLogin(email: string, password: string) {
   if (!safeEqual(password.trim(), envPassword)) return null;
 
   const existing = await db.adminUser.findUnique({ where: { email } });
-  if (existing && (await bcrypt.compare(envPassword, existing.passwordHash))) return existing;
+  const owner = { role: "SUPER_ADMIN", isActive: true };
+  if (existing && (await bcrypt.compare(envPassword, existing.passwordHash))) {
+    return existing.role === owner.role && existing.isActive ? existing : db.adminUser.update({ where: { email }, data: owner });
+  }
   const passwordHash = await bcrypt.hash(envPassword, 10);
-  return db.adminUser.upsert({ where: { email }, update: { passwordHash }, create: { email, name: "Admin", passwordHash } });
+  return db.adminUser.upsert({ where: { email }, update: { ...owner, passwordHash }, create: { email, name: "Admin", ...owner, passwordHash } });
 }
 
 function safeEqual(a: string, b: string) {

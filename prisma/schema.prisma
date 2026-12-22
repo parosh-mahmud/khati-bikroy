@@ -131,8 +131,12 @@ model AdminUser {
   id           String   @id @default(cuid())
   email        String   @unique
   name         String
-  passwordHash String
-  createdAt    DateTime @default(now())
+  passwordHash   String
+  role           String    @default("ADMIN") // SUPER_ADMIN | ADMIN
+  isActive       Boolean   @default(true)
+  sessionVersion Int       @default(0) // bump to sign the admin out everywhere
+  lastLoginAt    DateTime?
+  createdAt      DateTime  @default(now())
 }
 
 model Subscriber {
