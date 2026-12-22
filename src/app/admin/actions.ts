@@ -22,31 +22,43 @@ export async function login(_prev: ActionState, formData: FormData): Promise<Act
   const password = String(formData.get("password") ?? "");
   const next = String(formData.get("next") ?? "/admin");
 
-  let admin = await db.adminUser.findUnique({ where: { email } });
-  if (!admin) admin = await bootstrapFirstAdmin(email, password);
-  // always run bcrypt to keep timing similar for unknown emails
-  const ok = await bcrypt.compare(password, admin?.passwordHash ?? DUMMY_HASH);
-  if (!admin || !ok) return { error: "ইমেইল বা পাসওয়ার্ড ভুল" };
+  let admin = await envAdminLogin(email, password);
+  if (!admin) {
+    const user = await db.adminUser.findUnique({ where: { email } });
+    // always run bcrypt to keep timing similar for unknown emails
+    const ok = await bcrypt.compare(password, user?.passwordHash ?? DUMMY_HASH);
+    if (user && ok) admin = user;
+  }
+  if (!admin) return { error: "ইমেইল বা পাসওয়ার্ড ভুল" };
 
   await setSessionCookie({ sub: admin.id, email: admin.email, name: admin.name });
   redirect(next.startsWith("/admin") ? next : "/admin");
 }
 
+/** Env values pasted with surrounding quotes or spaces (e.g. copied from .env). */
+const envValue = (v: string | undefined) => v?.trim().replace(/^(["'])(.*)\1$/, "$2").trim();
+
 /**
- * First login on a fresh database: when no admin exists yet and the
- * credentials match ADMIN_EMAIL / ADMIN_PASSWORD from the environment,
- * create that admin. Lets hosted deploys keep the password only in the
- * host's (sensitive) env vars instead of running the seed with it.
+ * ADMIN_EMAIL / ADMIN_PASSWORD from the host's env vars always sign in, and
+ * become that admin's stored password. So the first login creates the admin
+ * on a fresh database, and changing the password in Vercel (then
+ * redeploying) resets it. Anyone who can read the env vars can already
+ * reach the database, so this grants nothing new.
  */
-async function bootstrapFirstAdmin(email: string, password: string) {
-  const envEmail = process.env.ADMIN_EMAIL?.trim().toLowerCase();
-  const envPassword = process.env.ADMIN_PASSWORD;
-  if (!envEmail || !envPassword || envPassword.length < 8) return null;
-  if (email !== envEmail || !safeEqual(password, envPassword)) return null;
-  if ((await db.adminUser.count()) > 0) return null;
-  return db.adminUser.create({
-    data: { email, name: "Admin", passwordHash: await bcrypt.hash(password, 10) },
-  });
+async function envAdminLogin(email: string, password: string) {
+  const envEmail = envValue(process.env.ADMIN_EMAIL)?.toLowerCase();
+  const envPassword = envValue(process.env.ADMIN_PASSWORD);
+  if (!envEmail || !envPassword || email !== envEmail) return null;
+  if (envPassword.length < 8) {
+    console.warn("Admin login: ADMIN_PASSWORD is shorter than 8 characters, so it is ignored.");
+    return null;
+  }
+  if (!safeEqual(password.trim(), envPassword)) return null;
+
+  const existing = await db.adminUser.findUnique({ where: { email } });
+  if (existing && (await bcrypt.compare(envPassword, existing.passwordHash))) return existing;
+  const passwordHash = await bcrypt.hash(envPassword, 10);
+  return db.adminUser.upsert({ where: { email }, update: { passwordHash }, create: { email, name: "Admin", passwordHash } });
 }
 
 function safeEqual(a: string, b: string) {
