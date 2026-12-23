@@ -1,12 +1,12 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useState } from "react";
 import { ProductArt } from "@/components/art/ProductArt";
 import { bn, discountPercent, taka } from "@/lib/format";
 import { site, whatsappLink } from "@/lib/site";
 import { AddToCartButton } from "./AddToCartButton";
 import { Icon, WhatsAppIcon } from "./Misc";
-import { OrderForm } from "./OrderForm";
+import { OrderNowButton } from "./OrderNowButton";
 import { ProductImage } from "./ProductImage";
 
 export type DetailProduct = {
@@ -35,7 +35,6 @@ export function ProductDetail({ product }: { product: DetailProduct }) {
   const [qty, setQty] = useState(1);
   const [img, setImg] = useState(0);
   const [tab, setTab] = useState<"desc" | "delivery">("desc");
-  const dialogRef = useRef<HTMLDialogElement>(null);
 
   const v = product.variants[vi];
   const soldOut = !v || v.stock <= 0;
@@ -151,14 +150,12 @@ export function ProductDetail({ product }: { product: DetailProduct }) {
 
         <div className="mt-6 grid gap-3 sm:grid-cols-2">
           {cartItem && <AddToCartButton item={cartItem} qty={qty} soldOut={soldOut} variant="outline" className="h-14" />}
-          <button
-            type="button"
-            disabled={soldOut}
-            onClick={() => dialogRef.current?.showModal()}
-            className="h-14 rounded-xl bg-turmeric px-4 font-bold text-ink transition hover:bg-turmeric-dark disabled:opacity-50"
-          >
-            ক্যাশ অন ডেলিভারিতে অর্ডার করুন
-          </button>
+          <OrderNowButton
+            product={{ nameBn: product.nameBn, image: product.images[0]?.url ?? null, art: product.art, artColor: product.artColor, variants: product.variants }}
+            variantId={v?.id}
+            qty={qty}
+            className="h-14 text-base font-bold"
+          />
         </div>
 
         <p className="my-3 text-center text-xs text-ink-soft">— অথবা —</p>
@@ -221,37 +218,6 @@ export function ProductDetail({ product }: { product: DetailProduct }) {
           )}
         </div>
       </div>
-
-      {/* Quick COD order modal */}
-      <dialog
-        ref={dialogRef}
-        className="m-auto w-[min(640px,calc(100%-2rem))] rounded-3xl bg-cream p-0 text-ink"
-        onClick={(e) => {
-          if (e.target === dialogRef.current) dialogRef.current?.close();
-        }}
-      >
-        <div className="max-h-[90vh] overflow-y-auto p-5 md:p-8">
-          <div className="mb-5 flex items-center justify-between">
-            <h2 className="text-2xl font-bold">অর্ডার করুন</h2>
-            <button onClick={() => dialogRef.current?.close()} className="grid h-10 w-10 place-items-center rounded-full hover:bg-sand" aria-label="বন্ধ করুন">
-              <Icon name="close" />
-            </button>
-          </div>
-          {v && (
-            <div className="mb-5 flex items-center gap-3 rounded-2xl bg-white p-3 ring-1 ring-sand-dark/50">
-              <div className="relative h-14 w-14 shrink-0 overflow-hidden rounded-xl bg-cream">
-                <ProductImage image={product.images[0]?.url} alt={product.nameBn} art={product.art} artColor={product.artColor} sizes="56px" />
-              </div>
-              <div className="flex-1">
-                <p className="font-semibold">{product.nameBn}</p>
-                <p className="text-xs text-ink-soft">{v.label} · পরিমাণ {bn(qty)}</p>
-              </div>
-              <p className="font-bold">{taka(v.price * qty)}</p>
-            </div>
-          )}
-          {v && <OrderForm items={[{ variantId: v.id, qty, price: v.price, nameBn: product.nameBn, label: v.label }]} />}
-        </div>
-      </dialog>
     </div>
   );
 }

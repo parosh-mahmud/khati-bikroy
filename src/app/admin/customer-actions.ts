@@ -1,8 +1,9 @@
 "use server";
 
 import { refresh } from "next/cache";
+import { redirect } from "next/navigation";
 import { z } from "zod";
-import { requireAdmin } from "@/lib/auth";
+import { requireAdmin, requireSuperAdmin } from "@/lib/auth";
 import { getCustomer } from "@/lib/customers";
 import { db } from "@/lib/db";
 import { normalizePhone } from "@/lib/format";
@@ -32,4 +33,11 @@ export async function updateCustomer(_prev: ActionState, formData: FormData): Pr
   await db.customer.update({ where: { id }, data: { ...data, note: note || null } });
   refresh();
   return { ok: true };
+}
+
+/** Super admin only. Past orders stay for the accounts, just no longer linked. */
+export async function deleteCustomer(formData: FormData) {
+  await requireSuperAdmin();
+  await db.customer.deleteMany({ where: { id: String(formData.get("id")) } });
+  redirect("/admin/customers");
 }

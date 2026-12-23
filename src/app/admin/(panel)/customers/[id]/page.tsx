@@ -1,7 +1,9 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { btnPrimary, Card, PageTitle, PaymentBadge, StatusBadge } from "@/components/admin/AdminUI";
+import { deleteCustomer } from "@/app/admin/customer-actions";
+import { btnGhost, btnPrimary, Card, PageTitle, PaymentBadge, StatusBadge } from "@/components/admin/AdminUI";
+import { ConfirmSubmit } from "@/components/admin/ClientBits";
 import { CustomerForm } from "@/components/admin/CustomerForm";
 import { requireAdmin } from "@/lib/auth";
 import { getCustomer } from "@/lib/customers";
@@ -14,7 +16,7 @@ export const metadata: Metadata = { title: "Customer" };
 const tk = (n: number) => `৳${n.toLocaleString("en-IN")}`;
 
 export default async function CustomerPage(props: PageProps<"/admin/customers/[id]">) {
-  await requireAdmin();
+  const me = await requireAdmin();
   const { id } = await props.params;
   const [customer, orders, bought] = await Promise.all([
     getCustomer({ id }),
@@ -91,6 +93,17 @@ export default async function CustomerPage(props: PageProps<"/admin/customers/[i
             <h2 className="mb-3 font-semibold">Details</h2>
             <CustomerForm key={customer.phone} customer={customer} />
             <p className="mt-3 text-xs text-gray-500">Customer since {formatDate(customer.createdAt)}. Past orders keep the address they were sent to.</p>
+            {me.role === "SUPER_ADMIN" && (
+              <form action={deleteCustomer} className="mt-4 border-t border-gray-100 pt-4">
+                <input type="hidden" name="id" value={customer.id} />
+                <ConfirmSubmit
+                  className={`${btnGhost} text-clay`}
+                  message={`Delete ${customer.name} (${customer.phone}) from the customer list? This can't be undone. Their past orders are kept.`}
+                >
+                  Delete customer
+                </ConfirmSubmit>
+              </form>
+            )}
           </Card>
           {bought.length > 0 && (
             <Card>

@@ -2,6 +2,7 @@ import Link from "next/link";
 import type { ProductWithRelations } from "@/lib/data";
 import { discountPercent, taka } from "@/lib/format";
 import { AddToCartButton } from "./AddToCartButton";
+import { OrderNowButton } from "./OrderNowButton";
 import { ProductImage } from "./ProductImage";
 
 export function ProductCard({ product }: { product: ProductWithRelations }) {
@@ -49,8 +50,9 @@ export function ProductCard({ product }: { product: ProductWithRelations }) {
           )}
         </div>
         <p className="mt-0.5 text-xs text-ink-soft">{v.label}{product.variants.length > 1 ? " থেকে" : ""}</p>
-        <div className="mt-auto pt-3">
+        <div className="mt-auto grid gap-2 pt-3 sm:grid-cols-2">
           <AddToCartButton
+            variant="outline"
             soldOut={soldOut}
             item={{
               variantId: v.id,
@@ -65,6 +67,15 @@ export function ProductCard({ product }: { product: ProductWithRelations }) {
               art: product.art,
               artColor: product.artColor,
               maxQty: Math.max(v.stock, 0),
+            }}
+          />
+          <OrderNowButton
+            product={{
+              nameBn: product.nameBn,
+              image,
+              art: product.art,
+              artColor: product.artColor,
+              variants: product.variants.map(({ id, label, price, stock }) => ({ id, label, price, stock })),
             }}
           />
         </div>
