@@ -1,9 +1,11 @@
 "use client";
 
 import Link from "next/link";
-import { useActionState, useState } from "react";
+import { useActionState, useRef, useState } from "react";
 import { createManualOrder, type ManualOrderPayload } from "@/app/admin/actions";
-import { toLatinDigits } from "@/lib/format";
+import { lookupCustomer } from "@/app/admin/customer-actions";
+import type { CustomerRow } from "@/lib/customers";
+import { formatDate, normalizePhone, toLatinDigits } from "@/lib/format";
 import { delivery, FREE_SHIPPING_THRESHOLD, MANUAL_ORDER_SOURCES, PAYMENT_METHODS, paymentMethodLabel, sourceLabel, type DeliveryArea } from "@/lib/site";
 import { btnGhost, btnPrimary, Card, inputCls } from "./AdminUI";
 
@@ -16,13 +18,13 @@ const tk = (n: number) => `৳${n.toLocaleString("en-IN")}`;
 const digits = (s: string) => toLatinDigits(s).replace(/\D/g, "");
 
 /** Lets an admin enter an order taken by phone, WhatsApp, Facebook, etc. */
-export function ManualOrderForm({ options }: { options: Option[] }) {
+export function ManualOrderForm({ options, initialCustomer }: { options: Option[]; initialCustomer: CustomerRow | null }) {
   const [state, action, pending] = useActionState(createManualOrder, undefined);
   const [f, setF] = useState({
-    name: "",
-    phone: "",
-    address: "",
-    area: "INSIDE_DHAKA" as DeliveryArea,
+    name: initialCustomer?.name ?? "",
+    phone: initialCustomer?.phone ?? "",
+    address: initialCustomer?.address ?? "",
+    area: (initialCustomer?.area ?? "INSIDE_JASHORE") as DeliveryArea,
     note: "",
     source: "PHONE" as ManualSource,
     status: "CONFIRMED" as "PENDING" | "CONFIRMED",
@@ -35,6 +37,51 @@ export function ManualOrderForm({ options }: { options: Option[] }) {
   const [lines, setLines] = useState<{ variantId: string; quantity: string }[]>([]);
 
   const set = <K extends keyof typeof f>(k: K, v: (typeof f)[K]) => setF((p) => ({ ...p, [k]: v }));
+
+  // undefined: no complete phone number yet, null: not a saved customer
+  const [customer, setCustomer] = useState<CustomerRow | null | undefined>(initialCustomer ?? undefined);
+  const [lookupFailed, setLookupFailed] = useState(false);
+  const latestPhone = useRef(initialCustomer?.phone ?? null);
+  const filled = useRef<CustomerRow | null>(initialCustomer);
+
+  const applySaved = (c: CustomerRow) => {
+    filled.current = c;
+    setF((p) => ({ ...p, name: c.name, address: c.address, area: c.area as DeliveryArea }));
+  };
+
+  async function changePhone(value: string) {
+    set("phone", value);
+    const phone = normalizePhone(value);
+    if (phone === latestPhone.current) return;
+    latestPhone.current = phone;
+    setCustomer(undefined);
+    setLookupFailed(false);
+
+    let found: CustomerRow | null = null;
+    if (phone) {
+      try {
+        found = await lookupCustomer(phone);
+      } catch {
+        if (latestPhone.current === phone) setLookupFailed(true);
+        return;
+      }
+      if (latestPhone.current !== phone) return; // number changed meanwhile
+      setCustomer(found);
+    }
+
+    // Replace only empty fields and ones filled from the previous number,
+    // never something the admin typed.
+    const before = filled.current;
+    filled.current = found;
+    setF((p) => ({
+      ...p,
+      name: p.name === (before?.name ?? "") ? (found?.name ?? "") : p.name,
+      address: p.address === (before?.address ?? "") ? (found?.address ?? "") : p.address,
+      area: p.area === (before?.area ?? "INSIDE_JASHORE") ? ((found?.area ?? "INSIDE_JASHORE") as DeliveryArea) : p.area,
+    }));
+  }
+
+  const differs = customer && (f.name !== customer.name || f.address !== customer.address || f.area !== customer.area);
   const setQty = (id: string, quantity: string) =>
     setLines((p) => p.map((l) => (l.variantId === id ? { ...l, quantity } : l)));
 
@@ -76,7 +123,7 @@ export function ManualOrderForm({ options }: { options: Option[] }) {
           <div className="grid gap-4 md:grid-cols-2">
             <label className="text-sm">
               <span className="mb-1 block font-medium">Phone *</span>
-              <input className={inputCls} type="tel" value={f.phone} onChange={(e) => set("phone", e.target.value)} placeholder="01XXXXXXXXX" required />
+              <input className={inputCls} type="tel" value={f.phone} onChange={(e) => changePhone(e.target.value)} placeholder="01XXXXXXXXX" autoComplete="off" autoFocus={!initialCustomer} required />
             </label>
             <label className="text-sm">
               <span className="mb-1 block font-medium">Name *</span>
@@ -100,6 +147,27 @@ export function ManualOrderForm({ options }: { options: Option[] }) {
               <span className="mb-1 block font-medium">Customer note</span>
               <input className={inputCls} value={f.note} onChange={(e) => set("note", e.target.value)} />
             </label>
+          </div>
+          <div aria-live="polite" className="mt-4 text-sm">
+            {customer && (
+              <div className="rounded-lg bg-paddy-light px-3 py-2.5">
+                <p>
+                  <b>Saved customer</b> · {customer.orders} {customer.orders === 1 ? "order" : "orders"} · {tk(customer.value)}
+                  {customer.lastOrderAt && <> · last {formatDate(customer.lastOrderAt)}</>}
+                  {customer.due > 0 && <b className="text-clay"> · {tk(customer.due)} due</b>}{" "}
+                  <Link href={`/admin/customers/${customer.id}`} target="_blank" className="font-medium text-paddy underline">Profile</Link>
+                </p>
+                {customer.note && <p className="mt-1">Note: {customer.note}</p>}
+                {differs && (
+                  <p className="mt-1">
+                    Details differ from the saved ones and will replace them.{" "}
+                    <button type="button" onClick={() => applySaved(customer)} className="font-medium text-paddy underline">Use saved details</button>
+                  </p>
+                )}
+              </div>
+            )}
+            {customer === null && <p className="text-gray-500">New customer. Details will be saved with this order.</p>}
+            {lookupFailed && <p className="text-clay">Could not check for a saved customer. You can still fill in the details.</p>}
           </div>
         </Card>
 

@@ -17,7 +17,7 @@ export const orderInputSchema = z.object({
       return p;
     }),
   address: z.string().trim().min(8, "পূর্ণ ঠিকানা লিখুন").max(300),
-  area: z.enum(["INSIDE_DHAKA", "OUTSIDE_DHAKA"]),
+  area: z.enum(["INSIDE_JASHORE", "OUTSIDE_JASHORE"]),
   note: z.string().trim().max(300).optional().or(z.literal("")),
   items: z
     .array(
@@ -121,9 +121,20 @@ export async function createOrder(raw: unknown, manual?: ManualOrder) {
       orderNo = makeOrderNo();
     }
 
+    // An admin's order refreshes the saved details. A website order only adds
+    // new customers: anyone can type any phone number there.
+    const details = { name: input.name, address: input.address, area: input.area };
+    const customer = await tx.customer.upsert({
+      where: { phone: input.phone },
+      update: manual ? details : {},
+      create: { phone: input.phone, ...details },
+      select: { id: true },
+    });
+
     return tx.order.create({
       data: {
         orderNo,
+        customerId: customer.id,
         customerName: input.name,
         phone: input.phone,
         address: input.address,

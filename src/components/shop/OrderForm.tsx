@@ -20,7 +20,7 @@ const inputCls =
 
 export function OrderForm({ items, onPlaced }: Props) {
   const router = useRouter();
-  const [area, setArea] = useState<DeliveryArea>("INSIDE_DHAKA");
+  const [area, setArea] = useState<DeliveryArea>("INSIDE_JASHORE");
   const [submitting, setSubmitting] = useState(false);
   const [errors, setErrors] = useState<FieldErrors>({});
 

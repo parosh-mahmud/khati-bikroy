@@ -82,13 +82,29 @@ model UploadedImage {
   createdAt   DateTime @default(now())
 }
 
+/// One row per phone number. Holds the latest details for the next order;
+/// each Order keeps its own copy of the name and address it was sent to.
+model Customer {
+  id        String   @id @default(cuid())
+  phone     String   @unique // 01XXXXXXXXX
+  name      String
+  address   String
+  area      String // INSIDE_JASHORE | OUTSIDE_JASHORE
+  note      String? // internal, admins only
+  orders    Order[]
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
 model Order {
   id             String      @id @default(cuid())
   orderNo        String      @unique
+  customerId     String?
+  customer       Customer?   @relation(fields: [customerId], references: [id], onDelete: SetNull)
   customerName   String
   phone          String
   address        String
-  area           String // INSIDE_DHAKA | OUTSIDE_DHAKA
+  area           String // INSIDE_JASHORE | OUTSIDE_JASHORE
   note           String?
   subtotal       Int
   deliveryCharge Int
@@ -104,6 +120,7 @@ model Order {
   createdAt      DateTime    @default(now())
   updatedAt      DateTime    @updatedAt
 
+  @@index([customerId])
   @@index([phone])
   @@index([status])
   @@index([source])

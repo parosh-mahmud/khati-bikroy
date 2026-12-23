@@ -116,7 +116,7 @@ export function CategoryForm({ category }: { category?: Cat }) {
         </label>
         <label className="text-xs md:col-span-2">
           <span className="mb-1 block font-medium">Slug</span>
-          <input name="slug" defaultValue={c?.slug} required className={inputCls} placeholder="e.g. honey" />
+          <input name="slug" defaultValue={c?.slug} required className={inputCls} placeholder="e.g. fish" />
         </label>
         <label className="text-xs md:col-span-3">
           <span className="mb-1 block font-medium">Tagline (বাংলা)</span>

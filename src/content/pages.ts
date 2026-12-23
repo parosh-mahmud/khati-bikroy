@@ -12,7 +12,7 @@ export const infoPages: Record<string, InfoPage> = {
       {
         p: `${site.nameBn} (${site.nameEn}) শুরু হয়েছে একটি সহজ বিশ্বাস থেকে — শহরের মানুষও যেন গ্রামের খাঁটি স্বাদ পায়, আর গ্রামের উৎপাদক পান ন্যায্য দাম।`,
       },
-      { h: "আমরা কী করি", p: "যশোরের গাছি, সুন্দরবনের মৌয়াল, রাজশাহীর আম চাষি, বাঘাবাড়ির খামারি আর জামালপুরের কাঁথা শিল্পীদের কাছ থেকে আমরা সরাসরি পণ্য সংগ্রহ করি। কোনো মধ্যস্বত্বভোগী নেই, কোনো ভেজাল নেই।" },
+      { h: "আমরা কী করি", p: "গ্রামের জেলে, খামারি আর কৃষকদের কাছ থেকে আমরা সরাসরি মাছ, হাঁস-মুরগি, দুধ, ডিম ও সরিষার তেল সংগ্রহ করি। কোনো মধ্যস্বত্বভোগী নেই, কোনো ভেজাল নেই।" },
       {
         h: "আমাদের প্রতিশ্রুতি",
         list: [
@@ -53,8 +53,8 @@ export const infoPages: Record<string, InfoPage> = {
     titleEn: "FAQ",
     blocks: [
       { h: "পণ্য খাঁটি কিনা কীভাবে বুঝব?", p: "আমরা প্রতিটি পণ্যের উৎস জানাই এবং ডেলিভারির সময় পণ্য দেখে নেওয়ার সুযোগ দিই। সন্তুষ্ট না হলে ফেরত দিতে পারবেন।" },
-      { h: "ডেলিভারি কত দিনে পাব?", p: `${delivery.INSIDE_DHAKA.labelBn} ${delivery.INSIDE_DHAKA.days}, ${delivery.OUTSIDE_DHAKA.labelBn} ${delivery.OUTSIDE_DHAKA.days}।` },
-      { h: "অগ্রিম টাকা দিতে হবে?", p: "না। সব অর্ডার ক্যাশ অন ডেলিভারি। শুধু মৌসুমি আমের প্রি-অর্ডারে আংশিক অগ্রিম লাগতে পারে।" },
+      { h: "ডেলিভারি কত দিনে পাব?", p: `${delivery.INSIDE_JASHORE.labelBn} ${delivery.INSIDE_JASHORE.days}, ${delivery.OUTSIDE_JASHORE.labelBn} ${delivery.OUTSIDE_JASHORE.days}।` },
+      { h: "অগ্রিম টাকা দিতে হবে?", p: "না। সব অর্ডার ক্যাশ অন ডেলিভারি।" },
       { h: "অর্ডারের অবস্থা কীভাবে জানব?", p: "“অর্ডার ট্র্যাক করুন” পেজে অর্ডার নম্বর ও মোবাইল নম্বর দিয়ে দেখতে পারবেন।" },
     ],
   },
@@ -64,10 +64,10 @@ export const infoPages: Record<string, InfoPage> = {
     blocks: [
       {
         list: [
-          `${delivery.INSIDE_DHAKA.labelBn}: ৳${delivery.INSIDE_DHAKA.charge}, ${delivery.INSIDE_DHAKA.days}`,
-          `${delivery.OUTSIDE_DHAKA.labelBn}: ৳${delivery.OUTSIDE_DHAKA.charge}, ${delivery.OUTSIDE_DHAKA.days}`,
+          `${delivery.INSIDE_JASHORE.labelBn}: ৳${delivery.INSIDE_JASHORE.charge}, ${delivery.INSIDE_JASHORE.days}`,
+          `${delivery.OUTSIDE_JASHORE.labelBn}: ৳${delivery.OUTSIDE_JASHORE.charge}, ${delivery.OUTSIDE_JASHORE.days}`,
           `৳${FREE_SHIPPING_THRESHOLD} বা তার বেশি অর্ডারে ডেলিভারি ফ্রি`,
-          "আম ও পচনশীল পণ্য মৌসুম অনুযায়ী আলাদা সময়ে পাঠানো হতে পারে",
+          "মাছ, মাংস, দুধ ও ডিম পচনশীল — তাই এগুলোর ডেলিভারির সময় ফোনে জানিয়ে দেওয়া হয়",
         ],
       },
     ],

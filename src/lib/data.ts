@@ -47,18 +47,6 @@ export async function getFeaturedProducts(take = 8) {
   });
 }
 
-export async function getNewProducts(take = 8) {
-  "use cache";
-  cacheLife("hours");
-  cacheTag("catalog");
-  return db.product.findMany({
-    where: activeProduct,
-    include: productInclude,
-    orderBy: { createdAt: "desc" },
-    take,
-  });
-}
-
 export async function getProductsByCategory(slug: string, take?: number) {
   "use cache";
   cacheLife("hours");

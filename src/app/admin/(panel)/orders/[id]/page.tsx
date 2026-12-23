@@ -5,7 +5,7 @@ import { OrderStatusForm, PaymentForm } from "@/components/admin/ClientBits";
 import { requireAdmin } from "@/lib/auth";
 import { db } from "@/lib/db";
 import { formatDate } from "@/lib/format";
-import { delivery, orderDue, sourceLabel, type DeliveryArea, type OrderSource } from "@/lib/site";
+import { areaLabel, orderDue, sourceLabel, type OrderSource } from "@/lib/site";
 
 const tk = (n: number) => `৳${n.toLocaleString("en-IN")}`;
 
@@ -66,7 +66,7 @@ export default async function AdminOrderPage(props: PageProps<"/admin/orders/[id
           <Card>
             <h2 className="mb-3 font-semibold">Customer</h2>
             <dl className="grid gap-3 text-sm sm:grid-cols-2">
-              <div><dt className="text-xs text-gray-500">Name</dt><dd className="font-medium">{order.customerName}</dd></div>
+              <div><dt className="text-xs text-gray-500">Name</dt><dd className="font-medium">{order.customerId ? <Link href={`/admin/customers/${order.customerId}`} className="text-paddy">{order.customerName}</Link> : order.customerName}</dd></div>
               <div>
                 <dt className="text-xs text-gray-500">Phone</dt>
                 <dd className="flex gap-3 font-medium">
@@ -75,7 +75,7 @@ export default async function AdminOrderPage(props: PageProps<"/admin/orders/[id
                 </dd>
               </div>
               <div className="sm:col-span-2"><dt className="text-xs text-gray-500">Address</dt><dd>{order.address}</dd></div>
-              <div><dt className="text-xs text-gray-500">Area</dt><dd>{delivery[order.area as DeliveryArea]?.labelEn ?? order.area}</dd></div>
+              <div><dt className="text-xs text-gray-500">Area</dt><dd>{areaLabel(order.area)}</dd></div>
               <div><dt className="text-xs text-gray-500">Placed</dt><dd>{formatDate(order.createdAt)}</dd></div>
               <div>
                 <dt className="text-xs text-gray-500">Source</dt>

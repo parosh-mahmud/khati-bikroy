@@ -54,7 +54,7 @@ async function CollectionContent({ params }: { params: PageProps<"/collection/[s
             {category.taglineBn && <p className="mt-4 max-w-lg text-lg text-ink-soft">{category.taglineBn}</p>}
             <p className="mt-2 text-sm text-ink-soft">{bn(products.length)}টি পণ্য</p>
           </div>
-          <ProductArt art={category.art} color="#9A4A1C" backdrop={false} className="hidden h-48 w-48 shrink-0 md:block" />
+          <ProductArt art={category.art} backdrop={false} className="hidden h-48 w-48 shrink-0 md:block" />
         </Container>
       </section>
       <Container className="py-10">

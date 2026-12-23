@@ -5,7 +5,7 @@ import { requireAdmin } from "@/lib/auth";
 import { db } from "@/lib/db";
 import { formatDate } from "@/lib/format";
 import { orderFilterHref, parseOrderFilters } from "@/lib/order-filters";
-import { delivery, ORDER_SOURCES, ORDER_STATUSES, PAYMENT_STATUSES, paymentLabel, sourceLabel, statusLabel, type DeliveryArea, type OrderSource, type OrderStatus } from "@/lib/site";
+import { areaLabel, ORDER_SOURCES, ORDER_STATUSES, PAYMENT_STATUSES, paymentLabel, sourceLabel, statusLabel, type OrderSource, type OrderStatus } from "@/lib/site";
 
 export const metadata: Metadata = { title: "Orders" };
 
@@ -90,12 +90,12 @@ export default async function AdminOrdersPage(props: PageProps<"/admin/orders">)
                   <p className="text-xs text-gray-500">{formatDate(o.createdAt)}</p>
                 </td>
                 <td className="px-3 py-3">
-                  {o.customerName}
+                  {o.customerId ? <Link href={`/admin/customers/${o.customerId}`} className="hover:text-paddy">{o.customerName}</Link> : o.customerName}
                   <p className="text-xs text-gray-500">{o.phone}</p>
                 </td>
                 <td className="px-3 py-3 text-xs">
                   {sourceLabel[o.source as OrderSource] ?? o.source}
-                  <p className="text-gray-500">{delivery[o.area as DeliveryArea]?.labelEn ?? o.area}</p>
+                  <p className="text-gray-500">{areaLabel(o.area)}</p>
                 </td>
                 <td className="px-3 py-3">{o._count.items}</td>
                 <td className="px-3 py-3 font-semibold">৳{o.total.toLocaleString("en-IN")}</td>

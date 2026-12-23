@@ -214,7 +214,7 @@ export function ProductDetail({ product }: { product: DetailProduct }) {
             <p className="whitespace-pre-line text-sm leading-relaxed text-ink-soft">{product.descriptionBn ?? product.summaryBn}</p>
           ) : (
             <ul className="list-disc space-y-1 pl-5 text-sm text-ink-soft">
-              <li>ঢাকার ভিতরে ১-২ দিন, ঢাকার বাইরে ২-৪ দিনে ডেলিভারি।</li>
+              <li>যশোরের ভিতরে ১-২ দিন, যশোরের বাইরে ২-৪ দিনে ডেলিভারি।</li>
               <li>ডেলিভারিম্যানের সামনে পণ্য দেখে নিয়ে মূল্য পরিশোধ করুন।</li>
               <li>পণ্যে সমস্যা থাকলে সাথে সাথে ফেরত দিন — কোনো প্রশ্ন ছাড়াই।</li>
             </ul>

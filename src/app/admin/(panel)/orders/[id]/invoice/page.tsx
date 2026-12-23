@@ -8,7 +8,7 @@ import type { Prisma } from "@/generated/prisma/client";
 import { requireAdmin } from "@/lib/auth";
 import { db } from "@/lib/db";
 import { formatDate } from "@/lib/format";
-import { delivery, orderDue, paymentMethodLabel, site, sourceLabel, type DeliveryArea, type OrderSource, type PaymentMethod } from "@/lib/site";
+import { areaLabel, orderDue, paymentMethodLabel, site, sourceLabel, type OrderSource, type PaymentMethod } from "@/lib/site";
 
 export async function generateMetadata(props: PageProps<"/admin/orders/[id]/invoice">): Promise<Metadata> {
   await requireAdmin();
@@ -73,7 +73,7 @@ function Copy({ order, office }: { order: Order; office: boolean }) {
           <p className="text-sm font-semibold">{order.customerName}</p>
           <p className="text-sm font-semibold">{order.phone}</p>
           <p>{order.address}</p>
-          <p>{delivery[order.area as DeliveryArea]?.labelEn ?? order.area}</p>
+          <p>{areaLabel(order.area)}</p>
         </div>
         <div className="min-w-0 break-words">
           {order.note && <p><span className="text-gray-600">Customer note:</span> {order.note}</p>}

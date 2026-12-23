@@ -20,10 +20,10 @@ const columns = [
     title: "কেনাকাটা",
     links: [
       ["সব পণ্য", "/products"],
-      ["গুড়", "/collection/jaggery"],
-      ["মধু", "/collection/honey"],
-      ["ঘি ও তেল", "/collection/ghee-oil"],
-      ["হস্তশিল্প", "/collection/handicrafts"],
+      ["মাছ", "/collection/fish"],
+      ["মাংস", "/collection/meat"],
+      ["দুধ ও ডিম", "/collection/milk-eggs"],
+      ["তেল", "/collection/oil"],
     ],
   },
   {
@@ -61,7 +61,7 @@ export function Footer() {
           <div className="lg:col-span-2">
             <Logo />
             <p className="mt-4 max-w-sm text-sm leading-relaxed text-ink-soft">
-              {site.taglineBn}। গ্রামের কৃষক, গাছি, মৌয়াল আর কারিগরদের কাছ থেকে সরাসরি সংগ্রহ করে আমরা পৌঁছে দিই আপনার ঘরে — ন্যায্য দামে, ভেজাল ছাড়া।
+              {site.taglineBn}। গ্রামের জেলে, খামারি আর কৃষকদের কাছ থেকে সরাসরি সংগ্রহ করে আমরা পৌঁছে দিই আপনার ঘরে — ন্যায্য দামে, ভেজাল ছাড়া।
             </p>
             <div className="mt-5 flex flex-wrap gap-3 text-sm">
               <a href={`tel:${site.phone}`} className="flex items-center gap-2 rounded-full bg-cream px-4 py-2">
@@ -103,7 +103,7 @@ export function Footer() {
             <Copyright />
           </p>
           <p className="flex items-center gap-1 font-latin uppercase tracking-[0.2em]">
-            <Icon name="map" className="h-3.5 w-3.5" /> Dhaka, Bangladesh
+            <Icon name="map" className="h-3.5 w-3.5" /> Jashore, Bangladesh
           </p>
         </div>
       </Container>

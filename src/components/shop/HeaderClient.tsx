@@ -59,7 +59,7 @@ export function HeaderActions() {
               ref={inputRef}
               value={q}
               onChange={(e) => setQ(e.target.value)}
-              placeholder="পণ্য খুঁজুন — গুড়, মধু, ঘি..."
+              placeholder="পণ্য খুঁজুন — মাছ, হাঁস, দুধ..."
               className="h-11 flex-1 bg-transparent text-sm outline-none"
             />
             <button type="submit" className="text-sm font-semibold text-paddy">

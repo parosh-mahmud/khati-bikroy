@@ -5,9 +5,7 @@ import { HeroStories } from "@/components/shop/HeroStories";
 import { Container, Icon, TrustBadges } from "@/components/shop/Misc";
 import { ProductGrid } from "@/components/shop/ProductCard";
 import { SectionHeading } from "@/components/shop/SectionHeading";
-import { getCategories, getFeaturedProducts, getNewProducts, getProductsByCategory } from "@/lib/data";
-
-const catColors = ["#9A4A1C", "#E2A21B", "#C77A0E", "#D8A228", "#B3261E", "#C9781A", "#8A7A55", "#A23B2A"];
+import { getAllProducts, getCategories, getFeaturedProducts } from "@/lib/data";
 
 function EditorialBanner({
   en,
@@ -33,7 +31,7 @@ function EditorialBanner({
         <ProductArt art={art} color={color} backdrop={false} className="h-56 w-56 shrink-0 drop-shadow-2xl md:h-72 md:w-72" />
         <div className={`max-w-xl text-center ${flip ? "md:text-left" : "md:text-left"}`}>
           <p className="font-latin text-sm font-semibold tracking-[0.3em] text-turmeric">{en}</p>
-          <h2 className="mt-2 font-display text-5xl md:text-6xl">{bn}</h2>
+          <h2 className="mt-5 font-display text-5xl md:text-6xl">{bn}</h2>
           <p className="mt-4 text-lg opacity-90">{text}</p>
           <Link href={href} className="mt-6 inline-flex items-center gap-2 rounded-full bg-cream px-6 py-3 font-semibold text-ink hover:bg-turmeric">
             এখনই কিনুন <Icon name="arrow" className="h-4 w-4" />
@@ -45,13 +43,15 @@ function EditorialBanner({
 }
 
 export default async function HomePage() {
-  const [categories, featured, latest] = await Promise.all([getCategories(), getFeaturedProducts(8), getNewProducts(8)]);
-  const perCategory = await Promise.all(
-    categories.map(async (c) => ({ category: c, products: await getProductsByCategory(c.slug, 4) })),
-  );
-  const sections = perCategory.filter((s) => s.products.length > 0);
-  const firstHalf = sections.slice(0, 3);
-  const secondHalf = sections.slice(3);
+  const [categories, hot, products] = await Promise.all([getCategories(), getFeaturedProducts(3), getAllProducts()]);
+  const heroProducts = hot.map((p) => ({
+    slug: p.slug,
+    nameBn: p.nameBn,
+    summaryBn: p.summaryBn,
+    art: p.art,
+    artColor: p.artColor,
+    image: p.images[0]?.url ?? null,
+  }));
 
   return (
     <>
@@ -65,8 +65,8 @@ export default async function HomePage() {
                 <br />
                 <span className="marker">স্বাদ</span>, ঘরে বসে
               </h1>
-              <p className="mt-4 max-w-xl text-lg text-ink-soft md:text-xl">
-                গাছির খেজুর রস, মৌয়ালের মধু, খামারির ঘি — গ্রামের উৎপাদকের কাছ থেকে সরাসরি আপনার দরজায়।
+              <p className="mt-8 max-w-xl text-lg text-ink-soft md:text-xl">
+                তাজা মাছ, হাঁস-মুরগির মাংস, খাঁটি দুধ, ডিম আর সরিষার তেল — গ্রামের উৎপাদকের কাছ থেকে সরাসরি আপনার দরজায়।
               </p>
             </div>
             <Link
@@ -76,7 +76,7 @@ export default async function HomePage() {
               অর্ডার করুন <Icon name="arrow" />
             </Link>
           </div>
-          <HeroStories />
+          <HeroStories products={heroProducts} />
         </Container>
       </section>
 
@@ -86,11 +86,11 @@ export default async function HomePage() {
           <h2 className="mb-8 text-center text-3xl font-bold md:text-4xl">
             আমাদের <span className="circled font-display font-normal">ক্যাটাগরি</span>
           </h2>
-          <div className="scrollbar-none -mx-4 flex gap-4 overflow-x-auto px-4 pb-2 md:mx-0 md:grid md:grid-cols-8 md:px-0">
-            {categories.map((c, i) => (
-              <Link key={c.id} href={`/collection/${c.slug}`} className="group flex w-28 shrink-0 flex-col items-center text-center md:w-auto">
+          <div className="flex flex-wrap justify-center gap-x-4 gap-y-6 md:gap-10">
+            {categories.map((c) => (
+              <Link key={c.id} href={`/collection/${c.slug}`} className="group flex w-32 flex-col items-center text-center md:w-40">
                 <span className="grid aspect-square w-full place-items-center overflow-hidden rounded-full bg-sand ring-2 ring-transparent transition group-hover:ring-turmeric">
-                  <ProductArt art={c.art} color={catColors[i % catColors.length]} backdrop={false} className="h-[80%] w-[80%] transition group-hover:scale-110" />
+                  <ProductArt art={c.art} backdrop={false} className="h-[80%] w-[80%] transition group-hover:scale-110" />
                 </span>
                 <span className="mt-3 font-semibold leading-tight">{c.nameBn}</span>
                 <span className="font-latin text-[11px] uppercase tracking-wider text-ink-soft">{c.nameEn}</span>
@@ -100,60 +100,32 @@ export default async function HomePage() {
         </Container>
       </section>
 
-      {/* Best sellers */}
-      {featured.length > 0 && (
-        <section className="py-10 md:py-14">
-          <Container>
-            <SectionHeading en="BEST SELLERS" bn="সবচেয়ে জনপ্রিয়" href="/products" />
-            <ProductGrid products={featured} />
-          </Container>
-        </section>
-      )}
-
-      <EditorialBanner
-        en="PURE COW GHEE"
-        bn="গাওয়া ঘি"
-        text="বাঘাবাড়ির খামারির দেশি গরুর দুধের সর জ্বাল দিয়ে তৈরি দানাদার, সুগন্ধি ঘি।"
-        href="/product/gawa-ghee"
-        art="jar"
-        color="#D8A228"
-      />
-
-      {/* New arrivals */}
+      {/* The whole range: small enough to show at once */}
       <section className="py-10 md:py-14">
         <Container>
-          <SectionHeading en="NEWLY ADDED" bn="নতুন পণ্য" href="/products" linkLabel="আরও দেখুন" />
-          <ProductGrid products={latest} />
+          <SectionHeading en="OUR PRODUCTS" bn="আমাদের পণ্য" href="/products" />
+          <ProductGrid products={products.slice(0, 12)} columns={3} />
         </Container>
       </section>
 
-      {firstHalf.map(({ category, products }) => (
-        <section key={category.id} className="py-8 md:py-12">
-          <Container>
-            <SectionHeading en={category.nameEn} bn={category.nameBn} href={`/collection/${category.slug}`} />
-            <ProductGrid products={products} />
-          </Container>
-        </section>
-      ))}
-
       <EditorialBanner
-        en="SUNDARBANS WILD HONEY"
-        bn="সুন্দরবনের মধু"
-        text="মৌয়ালরা গভীর বন থেকে চাক কেটে সংগ্রহ করেন — কাঁচা, অপরিশোধিত ও প্রাকৃতিক।"
-        href="/product/sundarbans-honey"
-        art="bottle"
-        color="#C77A0E"
-        flip
+        en="PURE MILK"
+        bn="খাঁটি দুধ"
+        text="পানি না মেশানো খাঁটি দুধ — খাওয়া, পায়েস, দই কিংবা এক কাপ ঘন চায়ের জন্য।"
+        href="/collection/milk-eggs"
+        art="milk"
+        color="#8FA3AD"
       />
 
-      {secondHalf.map(({ category, products }) => (
-        <section key={category.id} className="py-8 md:py-12">
-          <Container>
-            <SectionHeading en={category.nameEn} bn={category.nameBn} href={`/collection/${category.slug}`} />
-            <ProductGrid products={products} />
-          </Container>
-        </section>
-      ))}
+      <EditorialBanner
+        en="COLD PRESSED MUSTARD OIL"
+        bn="সরিষার তেল"
+        text="কাঠের ঘানিতে ধীরে ভাঙা দেশি সরিষা — ঝাঁঝ আর ঘ্রাণ দুটোই অটুট।"
+        href="/collection/oil"
+        art="bottle"
+        color="#B8860B"
+        flip
+      />
 
       {/* Why us */}
       <section className="py-12">

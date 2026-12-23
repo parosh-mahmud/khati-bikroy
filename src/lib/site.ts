@@ -4,11 +4,11 @@ export const site = {
   domain: "khatibikroy.com",
   taglineBn: "দেশের খাঁটি পণ্য, সরাসরি উৎস থেকে",
   descriptionEn:
-    "Authentic Bangladeshi products — date palm jaggery, mango, honey, ghee, mustard oil, spices and handicrafts — sourced directly from village producers.",
+    "Fresh Bangladeshi village food — fish, chicken, duck, milk, eggs and mustard oil — sourced directly from village producers.",
   url: process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000",
-  phone: process.env.NEXT_PUBLIC_PHONE ?? "01700000000",
-  whatsapp: process.env.NEXT_PUBLIC_WHATSAPP ?? "8801700000000",
-  address: "ঢাকা, বাংলাদেশ",
+  phone: process.env.NEXT_PUBLIC_PHONE ?? "01715963847",
+  whatsapp: process.env.NEXT_PUBLIC_WHATSAPP ?? "8801715963847",
+  address: "যশোর, বাংলাদেশ",
   social: {
     facebook: "https://facebook.com/",
     instagram: "https://instagram.com/",
@@ -18,11 +18,16 @@ export const site = {
 
 /** Delivery pricing (taka). */
 export const delivery = {
-  INSIDE_DHAKA: { labelBn: "ঢাকার ভিতরে", labelEn: "Inside Dhaka", charge: 70, days: "১-২ দিন" },
-  OUTSIDE_DHAKA: { labelBn: "ঢাকার বাইরে", labelEn: "Outside Dhaka", charge: 130, days: "২-৪ দিন" },
+  INSIDE_JASHORE: { labelBn: "যশোরের ভিতরে", labelEn: "Inside Jashore", charge: 70, days: "১-২ দিন" },
+  OUTSIDE_JASHORE: { labelBn: "যশোরের বাইরে", labelEn: "Outside Jashore", charge: 130, days: "২-৪ দিন" },
 } as const;
 
 export type DeliveryArea = keyof typeof delivery;
+
+/** Areas no longer offered, still shown on the orders that used them. */
+const pastAreas: Record<string, string> = { INSIDE_DHAKA: "Inside Dhaka", OUTSIDE_DHAKA: "Outside Dhaka" };
+
+export const areaLabel = (area: string) => delivery[area as DeliveryArea]?.labelEn ?? pastAreas[area] ?? area;
 
 export const FREE_SHIPPING_THRESHOLD = 2500;
 
