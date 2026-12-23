@@ -1,7 +1,7 @@
 import type { Prisma } from "@/generated/prisma/client";
 import { db } from "@/lib/db";
 import { dhakaDay } from "@/lib/format";
-import { ORDER_SOURCES, ORDER_STATUSES, PAYMENT_STATUSES } from "@/lib/site";
+import { ORDER_SOURCES, ORDER_STATUSES, PAYMENT_STATUSES, paymentLabel, sourceLabel, statusLabel } from "@/lib/site";
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 
@@ -42,6 +42,19 @@ export function parseOrderFilters(sp: SearchParams) {
 }
 
 export type OrderFilters = ReturnType<typeof parseOrderFilters>["filters"];
+
+/** Filters in words, for the PDF and Excel headers. */
+export function describeOrderFilters(f: OrderFilters) {
+  const parts = [
+    f.from && `From ${f.from}`,
+    f.to && `To ${f.to}`,
+    f.status && statusLabel[f.status].en,
+    f.payment && `Payment: ${paymentLabel[f.payment].en}`,
+    f.source && sourceLabel[f.source],
+    f.q && `Search: ${f.q}`,
+  ].filter(Boolean);
+  return parts.join(" · ") || "All orders";
+}
 
 /** Builds a link that keeps the active filters. */
 export function orderFilterHref(path: string, filters: Partial<OrderFilters>) {

@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useActionState, useState } from "react";
 import { saveProduct, type ProductPayload } from "@/app/admin/actions";
+import { formatSize, parseSize } from "@/lib/order-summary";
 import { ART_KEYS, ProductArt } from "@/components/art/ProductArt";
 import { slugify } from "@/lib/format";
 import { btnGhost, btnPrimary, Card, inputCls } from "./AdminUI";
@@ -220,6 +221,11 @@ export function ProductForm({
                       inputMode={key === "label" ? undefined : "numeric"}
                       onChange={(e) => setVariants((p) => p.map((x, j) => (j === i ? { ...x, [key]: e.target.value } : x)))}
                     />
+                    {key === "label" && v.label.trim() && (
+                      <span className={`mt-1 block ${parseSize(v.label) ? "text-gray-500" : "text-clay"}`}>
+                        {parseSize(v.label) ? `Buying list counts ${formatSize(v.label, 1)}` : "Start with an amount, like ১ কেজি or ৫০০ গ্রাম, so the buying list can add it up"}
+                      </span>
+                    )}
                   </label>
                 ))}
                 <button

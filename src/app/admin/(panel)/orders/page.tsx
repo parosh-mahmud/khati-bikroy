@@ -28,6 +28,8 @@ export default async function AdminOrdersPage(props: PageProps<"/admin/orders">)
     <>
       <PageTitle title="Orders">
         <div className="flex flex-wrap gap-2">
+          <Link href="/admin/orders/buying" className={btnGhost}>Buying list</Link>
+          <a href={orderFilterHref("/admin/orders/export", filters)} className={btnGhost}>Download Excel</a>
           <Link href={orderFilterHref("/admin/orders/report", filters)} className={btnGhost}>Download PDF</Link>
           <Link href="/admin/orders/new" className={btnPrimary}>+ New order</Link>
         </div>
