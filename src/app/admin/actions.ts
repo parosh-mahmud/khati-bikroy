@@ -9,6 +9,7 @@ import { clearSessionCookie, requireAdmin, setSessionCookie } from "@/lib/auth";
 import { db } from "@/lib/db";
 import { toLatinDigits } from "@/lib/format";
 import { createOrder, manualOrderSchema, OrderError, type OrderInput } from "@/lib/orders";
+import { OPEN_STATUSES } from "@/lib/order-summary";
 import { ORDER_STATUSES, PAYMENT_METHODS } from "@/lib/site";
 
 export type ActionState = { error?: string; ok?: boolean } | undefined;
@@ -289,6 +290,31 @@ export async function updateOrderStatus(_prev: ActionState, formData: FormData):
 
   updateTag("catalog");
   return { ok: true };
+}
+
+/** Removes an order for good. Any admin may do this. */
+export async function deleteOrder(formData: FormData) {
+  await requireAdmin();
+  const id = String(formData.get("id"));
+
+  await db.$transaction(async (tx) => {
+    const order = await tx.order.findUnique({ where: { id }, include: { items: true } });
+    if (!order) return;
+    // Matching the status too means a double click or a cancel at the same moment can't return stock twice.
+    const { count } = await tx.order.deleteMany({ where: { id, status: order.status } });
+    if (count === 0) throw new Error("The order was just changed. Reload and try again.");
+
+    // Sent goods are gone, and cancelling already returned the stock.
+    if (!OPEN_STATUSES.includes(order.status)) return;
+    for (const it of order.items) {
+      if (!it.variantId) continue;
+      await tx.productVariant.updateMany({ where: { id: it.variantId }, data: { stock: { increment: it.quantity } } });
+    }
+  });
+
+  updateTag("catalog");
+  if (formData.get("stay")) refresh();
+  else redirect("/admin/orders");
 }
 
 const paymentSchema = z.object({

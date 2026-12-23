@@ -1,7 +1,8 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { btnPrimary, Card, PageTitle, PaymentBadge, StatusBadge } from "@/components/admin/AdminUI";
-import { OrderStatusForm, PaymentForm } from "@/components/admin/ClientBits";
+import { deleteOrder } from "@/app/admin/actions";
+import { btnGhost, btnPrimary, Card, PageTitle, PaymentBadge, StatusBadge } from "@/components/admin/AdminUI";
+import { ConfirmSubmit, OrderStatusForm, PaymentForm } from "@/components/admin/ClientBits";
 import { requireAdmin } from "@/lib/auth";
 import { db } from "@/lib/db";
 import { formatDate } from "@/lib/format";
@@ -98,6 +99,18 @@ export default async function AdminOrderPage(props: PageProps<"/admin/orders/[id
             <h2 className="mb-3 font-semibold">Update</h2>
             <OrderStatusForm id={order.id} status={order.status} adminNote={order.adminNote} />
             <p className="mt-3 text-xs text-gray-500">Cancelling returns the items to stock.</p>
+          </Card>
+          <Card>
+            <h2 className="mb-1 font-semibold">Delete order</h2>
+            <p className="mb-3 text-xs text-gray-500">
+              For test or wrong orders. It disappears from every list and total. If a customer changed their mind, use Cancelled instead to keep the record.
+            </p>
+            <form action={deleteOrder}>
+              <input type="hidden" name="id" value={order.id} />
+              <ConfirmSubmit className={`${btnGhost} text-clay`} message={`Delete order ${order.orderNo} (${order.customerName}, ৳${order.total.toLocaleString("en-IN")})? This can't be undone.`}>
+                Delete order
+              </ConfirmSubmit>
+            </form>
           </Card>
         </div>
       </div>

@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { deleteOrder } from "@/app/admin/actions";
+import { ConfirmSubmit } from "@/components/admin/ClientBits";
 import { btnGhost, btnPrimary, Card, PageTitle, PaymentBadge, StatusBadge } from "@/components/admin/AdminUI";
 import { requireAdmin } from "@/lib/auth";
 import { db } from "@/lib/db";
@@ -82,6 +84,7 @@ export default async function AdminOrdersPage(props: PageProps<"/admin/orders">)
               <th className="px-3 py-3">Total</th>
               <th className="px-3 py-3">Payment</th>
               <th className="px-3 py-3">Status</th>
+              <th className="px-3 py-3"><span className="sr-only">Delete</span></th>
             </tr>
           </thead>
           <tbody className="divide-y divide-gray-100">
@@ -103,11 +106,20 @@ export default async function AdminOrdersPage(props: PageProps<"/admin/orders">)
                 <td className="px-3 py-3 font-semibold">৳{o.total.toLocaleString("en-IN")}</td>
                 <td className="px-3 py-3"><PaymentBadge order={o} /></td>
                 <td className="px-3 py-3"><StatusBadge status={o.status} /></td>
+                <td className="px-3 py-3 text-right">
+                  <form action={deleteOrder}>
+                    <input type="hidden" name="id" value={o.id} />
+                    <input type="hidden" name="stay" value="1" />
+                    <ConfirmSubmit className="text-xs font-medium text-clay hover:underline" message={`Delete order ${o.orderNo} (${o.customerName}, ৳${o.total.toLocaleString("en-IN")})? This can't be undone.`}>
+                      Delete
+                    </ConfirmSubmit>
+                  </form>
+                </td>
               </tr>
             ))}
             {orders.length === 0 && (
               <tr>
-                <td colSpan={7} className="px-4 py-12 text-center text-gray-500">No orders found.</td>
+                <td colSpan={8} className="px-4 py-12 text-center text-gray-500">No orders found.</td>
               </tr>
             )}
           </tbody>
