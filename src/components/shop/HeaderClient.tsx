@@ -3,12 +3,13 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import { cartCount, useCart } from "@/store/cart";
 import { site } from "@/lib/site";
 import { bn } from "@/lib/format";
 import { Icon, Logo } from "./Misc";
 
-type NavCat = { slug: string; nameBn: string; nameEn: string };
+type NavCat = { slug: string; nameBn: string; nameEn: string; children: { id: string; slug: string; nameBn: string }[] };
 
 export function HeaderActions() {
   const [searchOpen, setSearchOpen] = useState(false);
@@ -85,7 +86,8 @@ export function MobileMenu({ categories }: { categories: NavCat[] }) {
       >
         <Icon name="menu" />
       </button>
-      {open && (
+      {/* In <body>: the header's blur would otherwise clip a fixed drawer to the header */}
+      {open && createPortal(
         <div className="fixed inset-0 z-50 xl:hidden">
           <button className="absolute inset-0 bg-ink/50" aria-label="বন্ধ করুন" onClick={() => setOpen(false)} />
           <aside
@@ -109,6 +111,17 @@ export function MobileMenu({ categories }: { categories: NavCat[] }) {
                     <span className="text-lg font-medium">{c.nameBn}</span>
                     <span className="font-latin text-xs uppercase tracking-wider text-ink-soft">{c.nameEn}</span>
                   </Link>
+                  {c.children.length > 0 && (
+                    <ul className="flex flex-wrap gap-2 pb-3">
+                      {c.children.map((s) => (
+                        <li key={s.id}>
+                          <Link href={`/collection/${s.slug}`} className="block rounded-full border border-sand-dark bg-white px-3 py-1.5 text-sm">
+                            {s.nameBn}
+                          </Link>
+                        </li>
+                      ))}
+                    </ul>
+                  )}
                 </li>
               ))}
             </ul>
@@ -122,7 +135,8 @@ export function MobileMenu({ categories }: { categories: NavCat[] }) {
               <Icon name="phone" /> {site.phone}
             </a>
           </aside>
-        </div>
+        </div>,
+        document.body,
       )}
     </>
   );

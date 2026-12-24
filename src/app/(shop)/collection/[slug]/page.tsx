@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { ProductArt } from "@/components/art/ProductArt";
@@ -40,6 +41,9 @@ async function CollectionContent({ params }: { params: PageProps<"/collection/[s
   const category = await getCategoryBySlug(slug);
   if (!category) notFound();
   const products = await getProductsByCategory(slug);
+  // the whole family, so you can switch between subcategories from any of them
+  const top = category.parent ?? category;
+  const chips = top.children.length > 0 ? [{ id: top.id, slug: top.slug, nameBn: `সব ${top.nameBn}` }, ...top.children] : [];
 
   return (
     <>
@@ -47,7 +51,7 @@ async function CollectionContent({ params }: { params: PageProps<"/collection/[s
         <VillageScene className="absolute inset-x-0 bottom-0 h-full w-full opacity-40" tone="pale" />
         <Container className="relative flex items-center justify-between gap-6 py-12 md:py-16">
           <div>
-            <p className="font-latin text-[11px] uppercase tracking-[0.3em] text-ink-soft">Collection · {category.nameEn}</p>
+            <p className="font-latin text-[11px] uppercase tracking-[0.3em] text-ink-soft">Collection · {category.parent && `${category.parent.nameEn} · `}{category.nameEn}</p>
             <h1 className="mt-2 text-5xl font-bold md:text-6xl">
               <span className="marker font-display font-normal">{category.nameBn}</span>
             </h1>
@@ -58,6 +62,20 @@ async function CollectionContent({ params }: { params: PageProps<"/collection/[s
         </Container>
       </section>
       <Container className="py-10">
+        {chips.length > 0 && (
+          <nav className="scrollbar-none -mx-4 mb-8 flex gap-2 overflow-x-auto px-4 pb-2" aria-label="সাবক্যাটাগরি">
+            {chips.map((c) => (
+              <Link
+                key={c.id}
+                href={`/collection/${c.slug}`}
+                aria-current={c.slug === slug ? "page" : undefined}
+                className={`shrink-0 rounded-full border px-4 py-2 text-sm ${c.slug === slug ? "border-paddy bg-paddy text-cream" : "border-sand-dark bg-white hover:border-paddy hover:text-paddy"}`}
+              >
+                {c.nameBn}
+              </Link>
+            ))}
+          </nav>
+        )}
         {products.length > 0 ? (
           <ProductGrid products={products} />
         ) : (

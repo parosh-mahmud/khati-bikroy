@@ -10,21 +10,34 @@ import { db } from "@/lib/db";
 export const productInclude = {
   variants: { orderBy: { sortOrder: "asc" } },
   images: { orderBy: { sortOrder: "asc" } },
-  category: { select: { slug: true, nameBn: true, nameEn: true } },
+  category: { select: { slug: true, nameBn: true, nameEn: true, parentId: true, parent: { select: { slug: true, nameBn: true } } } },
 } satisfies Prisma.ProductInclude;
 
 export type ProductWithRelations = Prisma.ProductGetPayload<{ include: typeof productInclude }>;
 
-const activeProduct = { isActive: true, category: { isActive: true } } satisfies Prisma.ProductWhereInput;
+/** Hiding a category hides its subcategories too. */
+const activeCategory = {
+  isActive: true,
+  OR: [{ parentId: null }, { parent: { isActive: true } }],
+} satisfies Prisma.CategoryWhereInput;
 
+const activeProduct = { isActive: true, category: activeCategory } satisfies Prisma.ProductWhereInput;
+
+const activeChildren = {
+  where: { isActive: true },
+  orderBy: [{ sortOrder: "asc" }, { nameEn: "asc" }],
+  select: { id: true, slug: true, nameBn: true, nameEn: true },
+} satisfies Prisma.Category$childrenArgs;
+
+/** Top-level categories, each with its subcategories. */
 export async function getCategories() {
   "use cache";
   cacheLife("hours");
   cacheTag("catalog");
   return db.category.findMany({
-    where: { isActive: true },
+    where: { isActive: true, parentId: null },
     orderBy: { sortOrder: "asc" },
-    include: { _count: { select: { products: { where: { isActive: true } } } } },
+    include: { children: activeChildren, _count: { select: { products: { where: { isActive: true } } } } },
   });
 }
 
@@ -32,7 +45,10 @@ export async function getCategoryBySlug(slug: string) {
   "use cache";
   cacheLife("hours");
   cacheTag("catalog");
-  return db.category.findFirst({ where: { slug, isActive: true } });
+  return db.category.findFirst({
+    where: { slug, ...activeCategory },
+    include: { children: activeChildren, parent: { include: { children: activeChildren } } },
+  });
 }
 
 export async function getFeaturedProducts(take = 8) {
@@ -47,12 +63,13 @@ export async function getFeaturedProducts(take = 8) {
   });
 }
 
+/** Products of a category, its subcategories included. */
 export async function getProductsByCategory(slug: string, take?: number) {
   "use cache";
   cacheLife("hours");
   cacheTag("catalog");
   return db.product.findMany({
-    where: { ...activeProduct, category: { slug, isActive: true } },
+    where: { ...activeProduct, category: { AND: [activeCategory, { OR: [{ slug }, { parent: { slug } }] }] } },
     include: productInclude,
     orderBy: [{ sortOrder: "asc" }, { createdAt: "desc" }],
     take,
@@ -84,6 +101,8 @@ export async function searchProducts(query: string) {
         { nameBn: { contains: q, mode: "insensitive" } },
         { summaryBn: { contains: q, mode: "insensitive" } },
         { origin: { contains: q, mode: "insensitive" } },
+        { category: { nameBn: { contains: q, mode: "insensitive" } } },
+        { category: { nameEn: { contains: q, mode: "insensitive" } } },
       ],
     },
     include: productInclude,
@@ -98,15 +117,27 @@ export async function getProductBySlug(slug: string) {
   return db.product.findFirst({ where: { ...activeProduct, slug }, include: productInclude });
 }
 
-export async function getRelatedProducts(categoryId: string, excludeId: string, take = 4) {
+/** Same category first, then the rest of the parent category. */
+export async function getRelatedProducts(categoryId: string, parentId: string | null, excludeId: string, take = 4) {
   "use cache";
   cacheLife("hours");
   cacheTag("catalog");
-  return db.product.findMany({
+  const orderBy = [{ sortOrder: "asc" }, { createdAt: "desc" }] satisfies Prisma.ProductOrderByWithRelationInput[];
+  const same = await db.product.findMany({
     where: { ...activeProduct, categoryId, id: { not: excludeId } },
     include: productInclude,
+    orderBy,
     take,
   });
+  if (same.length === take) return same;
+  const top = parentId ?? categoryId;
+  const others = await db.product.findMany({
+    where: { ...activeProduct, categoryId: { not: categoryId }, category: { AND: [activeCategory, { OR: [{ id: top }, { parentId: top }] }] } },
+    include: productInclude,
+    orderBy,
+    take: take - same.length,
+  });
+  return [...same, ...others];
 }
 
 export async function getProductSlugs() {
@@ -121,6 +152,6 @@ export async function getCategorySlugs() {
   "use cache";
   cacheLife("hours");
   cacheTag("catalog");
-  const rows = await db.category.findMany({ where: { isActive: true }, select: { slug: true } });
+  const rows = await db.category.findMany({ where: activeCategory, select: { slug: true } });
   return rows.map((r) => r.slug);
 }

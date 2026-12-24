@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { PageTitle } from "@/components/admin/AdminUI";
 import { ProductForm } from "@/components/admin/ProductForm";
 import { requireAdmin } from "@/lib/auth";
+import { getCategoryOptions } from "@/lib/categories";
 import { db } from "@/lib/db";
 
 export default async function EditProductPage(props: PageProps<"/admin/products/[id]">) {
@@ -13,7 +14,7 @@ export default async function EditProductPage(props: PageProps<"/admin/products/
       where: { id },
       include: { variants: { orderBy: { sortOrder: "asc" } }, images: { orderBy: { sortOrder: "asc" } } },
     }),
-    db.category.findMany({ orderBy: { sortOrder: "asc" }, select: { id: true, nameBn: true, nameEn: true } }),
+    getCategoryOptions(),
   ]);
   if (!product) notFound();
 

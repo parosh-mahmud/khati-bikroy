@@ -91,6 +91,7 @@ type Cat = {
   nameBn: string;
   nameEn: string;
   slug: string;
+  parentId: string | null;
   taglineBn: string | null;
   art: string;
   sortOrder: number;
@@ -98,7 +99,17 @@ type Cat = {
   productCount?: number;
 };
 
-export function CategoryForm({ category }: { category?: Cat }) {
+export function CategoryForm({
+  category,
+  parents,
+  parentId = null,
+}: {
+  category?: Cat;
+  /** categories this one may sit under */
+  parents: { id: string; nameBn: string; nameEn: string }[];
+  /** preselected parent for a new subcategory */
+  parentId?: string | null;
+}) {
   const [state, action, pending] = useActionState(saveCategory, undefined);
   const [delState, delAction, delPending] = useActionState(deleteCategory, undefined);
   const c = category;
@@ -118,11 +129,20 @@ export function CategoryForm({ category }: { category?: Cat }) {
           <span className="mb-1 block font-medium">Slug</span>
           <input name="slug" defaultValue={c?.slug} required className={inputCls} placeholder="e.g. fish" />
         </label>
-        <label className="text-xs md:col-span-3">
+        <label className="text-xs md:col-span-2">
+          <span className="mb-1 block font-medium">Inside category</span>
+          <select name="parentId" defaultValue={c?.parentId ?? parentId ?? ""} className={inputCls}>
+            <option value="">— Main category —</option>
+            {parents.filter((p) => p.id !== c?.id).map((p) => (
+              <option key={p.id} value={p.id}>{p.nameBn} · {p.nameEn}</option>
+            ))}
+          </select>
+        </label>
+        <label className="text-xs md:col-span-4">
           <span className="mb-1 block font-medium">Tagline (বাংলা)</span>
           <input name="taglineBn" defaultValue={c?.taglineBn ?? ""} className={inputCls} />
         </label>
-        <label className="text-xs md:col-span-1">
+        <label className="text-xs md:col-span-2">
           <span className="mb-1 block font-medium">Art</span>
           <select name="art" defaultValue={c?.art ?? "jar"} className={inputCls}>
             {ART_KEYS.map((k) => (
@@ -139,7 +159,7 @@ export function CategoryForm({ category }: { category?: Cat }) {
         </label>
         <div className="flex gap-2 md:col-span-12">
           <button disabled={pending} className={btnPrimary}>
-            {pending ? "Saving..." : c?.id ? "Save" : "Add category"}
+            {pending ? "Saving..." : c?.id ? "Save" : parentId ? "Add subcategory" : "Add category"}
           </button>
           {state?.ok && <span className="self-center text-sm text-paddy">Saved ✓</span>}
           {state?.error && <span className="self-center text-sm text-clay">{state.error}</span>}

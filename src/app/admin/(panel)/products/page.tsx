@@ -5,20 +5,25 @@ import { btnPrimary, Card, PageTitle } from "@/components/admin/AdminUI";
 import { ConfirmSubmit } from "@/components/admin/ClientBits";
 import { ProductArt } from "@/components/art/ProductArt";
 import { requireAdmin } from "@/lib/auth";
+import { getCategoryOptions } from "@/lib/categories";
 import { db } from "@/lib/db";
 
 export const metadata: Metadata = { title: "Products" };
 
 export default async function AdminProductsPage() {
   await requireAdmin();
-  const products = await db.product.findMany({
-    include: {
-      category: { select: { nameEn: true } },
-      variants: { orderBy: { sortOrder: "asc" } },
-      images: { take: 1, orderBy: { sortOrder: "asc" } },
-    },
-    orderBy: [{ category: { sortOrder: "asc" } }, { sortOrder: "asc" }],
-  });
+  const [rows, categories] = await Promise.all([
+    db.product.findMany({
+      include: {
+        variants: { orderBy: { sortOrder: "asc" } },
+        images: { take: 1, orderBy: { sortOrder: "asc" } },
+      },
+      orderBy: { sortOrder: "asc" },
+    }),
+    getCategoryOptions(),
+  ]);
+  // same order as the store menu: each category, then its subcategories
+  const products = categories.flatMap((c) => rows.filter((p) => p.categoryId === c.id).map((p) => ({ ...p, categoryName: c.nameEn })));
 
   return (
     <>
@@ -56,7 +61,7 @@ export default async function AdminProductsPage() {
                     </div>
                   </div>
                 </td>
-                <td className="px-4 py-3">{p.category.nameEn}</td>
+                <td className="px-4 py-3">{p.categoryName}</td>
                 <td className="px-4 py-3 text-xs">
                   {p.variants.map((v) => (
                     <div key={v.id}><span className="font-sans">{v.label}</span>: ৳{v.price}</div>

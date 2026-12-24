@@ -189,6 +189,7 @@ const categorySchema = z.object({
   nameBn: z.string().trim().min(1),
   nameEn: z.string().trim().min(1),
   slug: z.string().trim().toLowerCase().regex(/^[a-z0-9]+(-[a-z0-9]+)*$/),
+  parentId: z.string().optional(),
   taglineBn: z.string().trim().optional(),
   art: z.string().default("jar"),
   sortOrder: z.coerce.number().int().default(0),
@@ -202,6 +203,7 @@ export async function saveCategory(_prev: ActionState, formData: FormData): Prom
     nameBn: formData.get("nameBn"),
     nameEn: formData.get("nameEn"),
     slug: formData.get("slug"),
+    parentId: formData.get("parentId") || undefined,
     taglineBn: formData.get("taglineBn") || undefined,
     art: formData.get("art") || "jar",
     sortOrder: formData.get("sortOrder") || 0,
@@ -213,8 +215,16 @@ export async function saveCategory(_prev: ActionState, formData: FormData): Prom
   const slugTaken = await db.category.findFirst({ where: { slug: data.slug, NOT: id ? { id } : undefined } });
   if (slugTaken) return { error: "এই slug আগে থেকেই আছে" };
 
-  if (id) await db.category.update({ where: { id }, data: { ...data, taglineBn: data.taglineBn ?? null } });
-  else await db.category.create({ data: { ...data, taglineBn: data.taglineBn ?? null } });
+  if (data.parentId) {
+    const parent = await db.category.findUnique({ where: { id: data.parentId } });
+    if (!parent || parent.parentId || parent.id === id) return { error: "সঠিক মূল ক্যাটাগরি বাছুন" };
+    const children = id ? await db.category.count({ where: { parentId: id } }) : 0;
+    if (children > 0) return { error: `এর নিজের ${children}টি সাবক্যাটাগরি আছে — আগে সেগুলো সরান` };
+  }
+
+  const row = { ...data, parentId: data.parentId ?? null, taglineBn: data.taglineBn ?? null };
+  if (id) await db.category.update({ where: { id }, data: row });
+  else await db.category.create({ data: row });
 
   updateTag("catalog");
   return { ok: true };
@@ -225,6 +235,8 @@ export async function deleteCategory(_prev: ActionState, formData: FormData): Pr
   const id = String(formData.get("id"));
   const count = await db.product.count({ where: { categoryId: id } });
   if (count > 0) return { error: `এই ক্যাটাগরিতে ${count}টি পণ্য আছে — আগে সেগুলো সরান` };
+  const children = await db.category.count({ where: { parentId: id } });
+  if (children > 0) return { error: `এর ${children}টি সাবক্যাটাগরি আছে — আগে সেগুলো সরান` };
   await db.category.delete({ where: { id } });
   updateTag("catalog");
   return { ok: true };

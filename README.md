@@ -59,7 +59,7 @@ src/
       [slug]/            info pages (about, contact, faq, policies) — text in src/content/pages.ts
     admin/
       login/             admin sign-in
-      (panel)/           dashboard, orders (+status), products (CRUD + photo upload), categories
+      (panel)/           dashboard, orders (+status), products (CRUD + photo upload), categories + subcategories
       actions.ts         Server Actions for all admin mutations
     api/
       products, products/[slug], categories     public catalogue (GET)

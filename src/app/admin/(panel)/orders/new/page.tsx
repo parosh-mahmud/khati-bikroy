@@ -15,7 +15,7 @@ export default async function NewOrderPage(props: PageProps<"/admin/orders/new">
   const normalized = typeof phone === "string" ? normalizePhone(phone) : null;
   const customer = normalized ? await getCustomer({ phone: normalized }) : null;
   const products = await db.product.findMany({
-    where: { isActive: true, category: { isActive: true } },
+    where: { isActive: true, category: { isActive: true, OR: [{ parentId: null }, { parent: { isActive: true } }] } },
     orderBy: [{ category: { sortOrder: "asc" } }, { sortOrder: "asc" }],
     select: {
       nameBn: true,

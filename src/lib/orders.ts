@@ -73,7 +73,7 @@ export async function createOrder(raw: unknown, manual?: ManualOrder) {
   return db.$transaction(async (tx) => {
     const variants = await tx.productVariant.findMany({
       where: { id: { in: [...qtyByVariant.keys()] } },
-      include: { product: { include: { category: true } } },
+      include: { product: { include: { category: { include: { parent: true } } } } },
     });
 
     if (variants.length !== qtyByVariant.size) {
@@ -82,7 +82,7 @@ export async function createOrder(raw: unknown, manual?: ManualOrder) {
 
     const lines = variants.map((v) => {
       const quantity = qtyByVariant.get(v.id)!;
-      if (!v.product.isActive || !v.product.category.isActive) {
+      if (!v.product.isActive || !v.product.category.isActive || v.product.category.parent?.isActive === false) {
         throw new OrderError(`${v.product.nameBn} এখন বিক্রি হচ্ছে না।`);
       }
       if (v.stock < quantity) {

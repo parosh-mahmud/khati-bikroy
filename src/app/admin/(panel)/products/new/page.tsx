@@ -3,13 +3,13 @@ import Link from "next/link";
 import { PageTitle } from "@/components/admin/AdminUI";
 import { ProductForm } from "@/components/admin/ProductForm";
 import { requireAdmin } from "@/lib/auth";
-import { db } from "@/lib/db";
+import { getCategoryOptions } from "@/lib/categories";
 
 export const metadata: Metadata = { title: "New product" };
 
 export default async function NewProductPage() {
   await requireAdmin();
-  const categories = await db.category.findMany({ orderBy: { sortOrder: "asc" }, select: { id: true, nameBn: true, nameEn: true } });
+  const categories = await getCategoryOptions();
 
   return (
     <>

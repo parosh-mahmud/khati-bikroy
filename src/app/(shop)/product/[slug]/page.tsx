@@ -58,7 +58,7 @@ async function ProductContent({ params }: { params: PageProps<"/product/[slug]">
   const { slug } = await params;
   const product = await getProductBySlug(slug);
   if (!product) notFound();
-  const related = await getRelatedProducts(product.categoryId, product.id);
+  const related = await getRelatedProducts(product.categoryId, product.category.parentId, product.id);
 
   const jsonLd = {
     "@context": "https://schema.org",
@@ -81,6 +81,11 @@ async function ProductContent({ params }: { params: PageProps<"/product/[slug]">
       <Container className="py-6 md:py-10">
         <nav className="mb-6 flex flex-wrap items-center gap-1 text-sm text-ink-soft" aria-label="Breadcrumb">
           <Link href="/" className="hover:text-paddy">হোম</Link> /
+          {product.category.parent && (
+            <>
+              <Link href={`/collection/${product.category.parent.slug}`} className="hover:text-paddy">{product.category.parent.nameBn}</Link> /
+            </>
+          )}
           <Link href={`/collection/${product.category.slug}`} className="hover:text-paddy">{product.category.nameBn}</Link> /
           <span className="text-ink">{product.nameBn}</span>
         </nav>
