@@ -21,6 +21,7 @@ const nav = [
   { href: "/admin/customers", label: "Customers" },
   { href: "/admin/products", label: "Products" },
   { href: "/admin/categories", label: "Categories" },
+  { href: "/admin/banners", label: "Banners" },
 ];
 
 const linkCls = "whitespace-nowrap rounded-lg px-3 py-2 text-sm font-medium text-gray-700 hover:bg-paddy-light hover:text-paddy";

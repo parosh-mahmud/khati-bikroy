@@ -1,11 +1,12 @@
 import Link from "next/link";
 import { ProductArt } from "@/components/art/ProductArt";
 import { VillageScene } from "@/components/art/VillageScene";
+import { BannerSlider } from "@/components/shop/BannerSlider";
 import { HeroStories } from "@/components/shop/HeroStories";
 import { Container, Icon, TrustBadges } from "@/components/shop/Misc";
 import { ProductGrid } from "@/components/shop/ProductCard";
 import { SectionHeading } from "@/components/shop/SectionHeading";
-import { getAllProducts, getCategories, getFeaturedProducts } from "@/lib/data";
+import { getAllProducts, getBanners, getCategories, getFeaturedProducts } from "@/lib/data";
 
 function EditorialBanner({
   en,
@@ -43,7 +44,14 @@ function EditorialBanner({
 }
 
 export default async function HomePage() {
-  const [categories, hot, products] = await Promise.all([getCategories(), getFeaturedProducts(3), getAllProducts()]);
+  const [categories, hot, products, banners] = await Promise.all([
+    getCategories(),
+    getFeaturedProducts(3),
+    getAllProducts(),
+    getBanners(),
+  ]);
+  const mainBanners = banners.filter((b) => b.slot === "MAIN");
+  const sideBanners = banners.filter((b) => b.slot === "SIDE");
   const heroProducts = hot.map((p) => ({
     slug: p.slug,
     nameBn: p.nameBn,
@@ -56,14 +64,23 @@ export default async function HomePage() {
   return (
     <>
       {/* Hero */}
-      <section className="bg-cream pb-10 pt-8 md:pt-12">
+      <section className="bg-cream pb-10 pt-4 md:pt-6">
         <Container>
-          <div className="mb-8 flex flex-col justify-between gap-6 md:flex-row md:items-end">
+          {mainBanners.length > 0 ? (
+            <div className={`grid gap-3 md:gap-4 ${sideBanners.length > 0 ? "md:grid-cols-[25fr_12fr]" : ""}`}>
+              <BannerSlider slot="MAIN" banners={mainBanners} sizes={sideBanners.length > 0 ? "(min-width: 768px) 66vw, 100vw" : "100vw"} />
+              {sideBanners.length > 0 && (
+                // on computers it takes the big banner's height
+                <BannerSlider slot="SIDE" banners={sideBanners} sizes="(min-width: 768px) 33vw, 100vw" intervalMs={7000} className="md:aspect-auto" />
+              )}
+            </div>
+          ) : (
+            <HeroStories products={heroProducts} />
+          )}
+          <div className="mt-8 md:mt-10 flex flex-col justify-between gap-6 md:flex-row md:items-end">
             <div>
               <h1 className="isolate font-display text-4xl leading-[1.4] text-paddy-dark md:text-5xl lg:text-7xl">
                 খাবারে শুদ্ধতা, জীবনে <span className="marker relative -z-10">প্রশান্তি</span>
-                <br />
-                
               </h1>
               <p className="mt-8 max-w-xl text-lg text-ink-soft md:text-xl">
                 তাজা মাছ, হাঁস-মুরগির মাংস, খাঁটি দুধ, ডিম আর সরিষার তেল — গ্রামের উৎপাদকের কাছ থেকে সরাসরি আপনার দরজায়।
@@ -76,7 +93,6 @@ export default async function HomePage() {
               অর্ডার করুন <Icon name="arrow" />
             </Link>
           </div>
-          <HeroStories products={heroProducts} />
         </Container>
       </section>
 

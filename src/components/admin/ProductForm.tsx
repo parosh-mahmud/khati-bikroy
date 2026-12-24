@@ -6,6 +6,7 @@ import { saveProduct, type ProductPayload } from "@/app/admin/actions";
 import { formatSize, parseSize } from "@/lib/order-summary";
 import { ART_KEYS, ProductArt } from "@/components/art/ProductArt";
 import { slugify } from "@/lib/format";
+import { shrinkPhoto } from "@/lib/shrink-photo";
 import { btnGhost, btnPrimary, Card, inputCls } from "./AdminUI";
 
 type Variant = { id?: string; label: string; price: string; comparePrice: string; stock: string };
@@ -28,29 +29,6 @@ export type ProductFormValue = {
   variants: { id?: string; label: string; price: number; comparePrice: number | null; stock: number }[];
   images: { url: string; alt: string | null }[];
 };
-
-const MAX_SIDE = 1600;
-
-/** Shrinks big phone photos in the browser so they upload fast and stay under the size limit. */
-async function shrinkPhoto(file: File): Promise<File> {
-  if (file.size < 400 * 1024) return file;
-  try {
-    const bitmap = await createImageBitmap(file);
-    const scale = Math.min(1, MAX_SIDE / Math.max(bitmap.width, bitmap.height));
-    const canvas = document.createElement("canvas");
-    canvas.width = Math.round(bitmap.width * scale);
-    canvas.height = Math.round(bitmap.height * scale);
-    const ctx = canvas.getContext("2d")!;
-    ctx.fillStyle = "#fff"; // JPEG has no transparency
-    ctx.fillRect(0, 0, canvas.width, canvas.height);
-    ctx.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
-    bitmap.close();
-    const blob = await new Promise<Blob | null>((done) => canvas.toBlob(done, "image/jpeg", 0.85));
-    return blob && blob.size < file.size ? new File([blob], "photo.jpg", { type: blob.type }) : file;
-  } catch {
-    return file; // unreadable here: let the server validate the original
-  }
-}
 
 export function ProductForm({
   initial,

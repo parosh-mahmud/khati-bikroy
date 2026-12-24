@@ -87,6 +87,20 @@ model UploadedImage {
   createdAt   DateTime @default(now())
 }
 
+/// Picture at the top of the homepage, managed on /admin/banners.
+model Banner {
+  id        String   @id @default(cuid())
+  slot      String   @default("MAIN") // MAIN | SIDE
+  imageUrl  String // an upload or a product photo
+  title     String // alt text, and written on the picture when showTitle is on
+  showTitle Boolean  @default(false)
+  href      String? // store page it opens
+  sortOrder Int      @default(0)
+  isActive  Boolean  @default(true)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
 /// One row per phone number. Holds the latest details for the next order;
 /// each Order keeps its own copy of the name and address it was sent to.
 model Customer {

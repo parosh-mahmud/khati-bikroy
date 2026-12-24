@@ -51,6 +51,18 @@ export async function getCategoryBySlug(slug: string) {
   });
 }
 
+/** Active homepage banners, both slots, in admin order. */
+export async function getBanners() {
+  "use cache";
+  cacheLife("hours");
+  cacheTag("catalog");
+  return db.banner.findMany({
+    where: { isActive: true },
+    orderBy: [{ sortOrder: "asc" }, { createdAt: "asc" }],
+    select: { id: true, slot: true, imageUrl: true, title: true, showTitle: true, href: true },
+  });
+}
+
 export async function getFeaturedProducts(take = 8) {
   "use cache";
   cacheLife("hours");
