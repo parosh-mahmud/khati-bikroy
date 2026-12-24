@@ -60,10 +60,10 @@ export default async function HomePage() {
         <Container>
           <div className="mb-8 flex flex-col justify-between gap-6 md:flex-row md:items-end">
             <div>
-              <h1 className="font-display text-6xl leading-[1.05] text-paddy-dark md:text-8xl">
-                দেশের খাঁটি
+              <h1 className="isolate font-display text-4xl leading-[1.4] text-paddy-dark md:text-5xl lg:text-7xl">
+                খাবারে শুদ্ধতা, জীবনে <span className="marker relative -z-10">প্রশান্তি</span>
                 <br />
-                <span className="marker">স্বাদ</span>, ঘরে বসে
+                
               </h1>
               <p className="mt-8 max-w-xl text-lg text-ink-soft md:text-xl">
                 তাজা মাছ, হাঁস-মুরগির মাংস, খাঁটি দুধ, ডিম আর সরিষার তেল — গ্রামের উৎপাদকের কাছ থেকে সরাসরি আপনার দরজায়।
