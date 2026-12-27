@@ -96,6 +96,7 @@ type Cat = {
   art: string;
   sortOrder: number;
   isActive: boolean;
+  inMenu?: boolean;
   productCount?: number;
 };
 
@@ -157,6 +158,11 @@ export function CategoryForm({
         <label className="flex items-center gap-2 text-xs md:col-span-1">
           <input name="isActive" type="checkbox" defaultChecked={c?.isActive ?? true} className="accent-paddy" /> Active
         </label>
+        {(c?.parentId ?? parentId) && (
+          <label className="flex items-center gap-2 text-xs md:col-span-3">
+            <input name="inMenu" type="checkbox" defaultChecked={c?.inMenu ?? false} className="accent-paddy" /> Show in menu bar too
+          </label>
+        )}
         <div className="flex gap-2 md:col-span-12">
           <button disabled={pending} className={btnPrimary}>
             {pending ? "Saving..." : c?.id ? "Save" : parentId ? "Add subcategory" : "Add category"}

@@ -26,7 +26,7 @@ const activeProduct = { isActive: true, category: activeCategory } satisfies Pri
 const activeChildren = {
   where: { isActive: true },
   orderBy: [{ sortOrder: "asc" }, { nameEn: "asc" }],
-  select: { id: true, slug: true, nameBn: true, nameEn: true },
+  select: { id: true, slug: true, nameBn: true, nameEn: true, inMenu: true },
 } satisfies Prisma.Category$childrenArgs;
 
 /** Top-level categories, each with its subcategories. */

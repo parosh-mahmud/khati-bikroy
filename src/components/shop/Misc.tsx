@@ -18,6 +18,14 @@ const paths: Record<string, React.ReactNode> = {
       <path d="M9 8V6a3 3 0 0 1 6 0v2" />
     </>
   ),
+  cart: (
+    <>
+      <path d="M2 4h3l2.5 11h11L21 7H6" />
+      <circle cx="9" cy="19" r="1.5" />
+      <circle cx="17" cy="19" r="1.5" />
+    </>
+  ),
+  chevron: <path d="m6 9 6 6 6-6" />,
   menu: <path d="M4 7h16M4 12h16M4 17h16" />,
   close: <path d="M6 6l12 12M18 6 6 18" />,
   phone: <path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2Z" />,

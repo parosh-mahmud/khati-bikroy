@@ -1,8 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useRouter } from "next/navigation";
-import { useEffect, useRef, useState } from "react";
+import { useState } from "react";
 import { createPortal } from "react-dom";
 import { cartCount, useCart } from "@/store/cart";
 import { site } from "@/lib/site";
@@ -11,65 +10,17 @@ import { Icon, Logo } from "./Misc";
 
 type NavCat = { slug: string; nameBn: string; nameEn: string; children: { id: string; slug: string; nameBn: string }[] };
 
-export function HeaderActions() {
-  const [searchOpen, setSearchOpen] = useState(false);
-  const [q, setQ] = useState("");
-  const router = useRouter();
-  const inputRef = useRef<HTMLInputElement>(null);
+export function CartLink() {
   const count = useCart((s) => cartCount(s.items));
   const hydrated = useCart((s) => s.hydrated);
 
-  useEffect(() => {
-    if (searchOpen) inputRef.current?.focus();
-  }, [searchOpen]);
-
   return (
-    <div className="flex items-center gap-1">
-      <button
-        type="button"
-        onClick={() => setSearchOpen((v) => !v)}
-        className="grid h-10 w-10 place-items-center rounded-full hover:bg-sand"
-        aria-label="খুঁজুন"
-        aria-expanded={searchOpen}
-      >
-        <Icon name="search" />
-      </button>
-      <Link href="/cart" className="relative grid h-10 w-10 place-items-center rounded-full hover:bg-sand" aria-label="কার্ট">
-        <Icon name="bag" />
-        {hydrated && count > 0 && (
-          <span className="absolute right-0.5 top-0.5 grid h-5 min-w-5 place-items-center rounded-full bg-clay px-1 text-[11px] font-semibold text-white">
-            {bn(count)}
-          </span>
-        )}
-      </Link>
-
-      {searchOpen && (
-        <form
-          role="search"
-          onSubmit={(e) => {
-            e.preventDefault();
-            if (!q.trim()) return;
-            setSearchOpen(false);
-            router.push(`/products?q=${encodeURIComponent(q.trim())}`);
-          }}
-          className="absolute inset-x-0 top-full border-b border-sand-dark bg-cream px-4 py-3 shadow-sm"
-        >
-          <div className="mx-auto flex max-w-2xl items-center gap-2 rounded-full border border-sand-dark bg-white px-4">
-            <Icon name="search" className="h-4 w-4 text-ink-soft" />
-            <input
-              ref={inputRef}
-              value={q}
-              onChange={(e) => setQ(e.target.value)}
-              placeholder="পণ্য খুঁজুন — মাছ, হাঁস, দুধ..."
-              className="h-11 flex-1 bg-transparent text-sm outline-none"
-            />
-            <button type="submit" className="text-sm font-semibold text-paddy">
-              খুঁজুন
-            </button>
-          </div>
-        </form>
-      )}
-    </div>
+    <Link href="/cart" className="relative grid h-11 w-11 place-items-center rounded-full hover:bg-sand" aria-label="কার্ট">
+      <Icon name="cart" className="h-7 w-7" />
+      <span className="absolute right-0 top-0 grid h-5 min-w-5 place-items-center rounded-full bg-paddy px-1 text-[11px] font-semibold text-white">
+        {bn(hydrated ? count : 0)}
+      </span>
+    </Link>
   );
 }
 
@@ -81,14 +32,14 @@ export function MobileMenu({ categories }: { categories: NavCat[] }) {
       <button
         type="button"
         onClick={() => setOpen(true)}
-        className="grid h-10 w-10 place-items-center rounded-full hover:bg-sand xl:hidden"
+        className="grid h-10 w-10 place-items-center rounded-full hover:bg-sand lg:hidden"
         aria-label="মেনু"
       >
         <Icon name="menu" />
       </button>
       {/* In <body>: the header's blur would otherwise clip a fixed drawer to the header */}
       {open && createPortal(
-        <div className="fixed inset-0 z-50 xl:hidden">
+        <div className="fixed inset-0 z-50 lg:hidden">
           <button className="absolute inset-0 bg-ink/50" aria-label="বন্ধ করুন" onClick={() => setOpen(false)} />
           <aside
             className="absolute inset-y-0 left-0 flex w-[85%] max-w-sm flex-col overflow-y-auto bg-cream p-5"

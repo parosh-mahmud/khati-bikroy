@@ -7,6 +7,7 @@ import { Container, Icon, TrustBadges } from "@/components/shop/Misc";
 import { ProductGrid } from "@/components/shop/ProductCard";
 import { SectionHeading } from "@/components/shop/SectionHeading";
 import { getAllProducts, getBanners, getCategories, getFeaturedProducts } from "@/lib/data";
+import { site } from "@/lib/site";
 
 function EditorialBanner({
   en,
@@ -64,8 +65,10 @@ export default async function HomePage() {
   return (
     <>
       {/* Hero */}
-      <section className="bg-cream pb-10 pt-4 md:pt-6">
+      <section className="bg-cream pb-4 pt-4 md:pt-6">
         <Container>
+          {/* for search engines and screen readers */}
+          <h1 className="sr-only">{site.nameBn} — {site.taglineBn}</h1>
           {mainBanners.length > 0 ? (
             <div className={`grid gap-3 md:gap-4 ${sideBanners.length > 0 ? "md:grid-cols-[25fr_12fr]" : ""}`}>
               <BannerSlider slot="MAIN" banners={mainBanners} sizes={sideBanners.length > 0 ? "(min-width: 768px) 66vw, 100vw" : "100vw"} />
@@ -77,22 +80,6 @@ export default async function HomePage() {
           ) : (
             <HeroStories products={heroProducts} />
           )}
-          <div className="mt-8 md:mt-10 flex flex-col justify-between gap-6 md:flex-row md:items-end">
-            <div>
-              <h1 className="isolate font-display text-4xl leading-[1.4] text-paddy-dark md:text-5xl lg:text-7xl">
-                খাবারে শুদ্ধতা, জীবনে <span className="marker relative -z-10">প্রশান্তি</span>
-              </h1>
-              <p className="mt-8 max-w-xl text-lg text-ink-soft md:text-xl">
-                তাজা মাছ, হাঁস-মুরগির মাংস, খাঁটি দুধ, ডিম আর সরিষার তেল — গ্রামের উৎপাদকের কাছ থেকে সরাসরি আপনার দরজায়।
-              </p>
-            </div>
-            <Link
-              href="/products"
-              className="inline-flex shrink-0 items-center gap-3 self-start rounded-full bg-paddy-dark px-8 py-4 text-lg font-semibold text-cream transition hover:bg-paddy md:self-auto"
-            >
-              অর্ডার করুন <Icon name="arrow" />
-            </Link>
-          </div>
         </Container>
       </section>
 

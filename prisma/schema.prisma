@@ -19,6 +19,7 @@ model Category {
   art       String     @default("jar") // fallback illustration key
   sortOrder Int        @default(0)
   isActive  Boolean    @default(true)
+  inMenu    Boolean    @default(false) // subcategories only: also list it in the menu bar
   parentId  String? // set on subcategories; only two levels are used
   parent    Category?  @relation("Subcategories", fields: [parentId], references: [id], onDelete: Restrict)
   children  Category[] @relation("Subcategories")

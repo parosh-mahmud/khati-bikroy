@@ -148,7 +148,7 @@ export function CartView() {
       <div className="rounded-3xl bg-white p-5 ring-1 ring-sand-dark/50 md:p-6">
         <CartLines />
       </div>
-      <aside className="space-y-4 lg:sticky lg:top-28 lg:self-start">
+      <aside className="space-y-4 lg:sticky lg:top-36 lg:self-start">
         <FreeShippingBar subtotal={subtotal} />
         <div className="rounded-3xl bg-white p-6 ring-1 ring-sand-dark/50">
           <div className="flex justify-between text-sm">
@@ -184,7 +184,7 @@ export function CheckoutView() {
           onPlaced={clear}
         />
       </div>
-      <aside className="rounded-3xl bg-white p-5 ring-1 ring-sand-dark/50 lg:sticky lg:top-28 lg:self-start">
+      <aside className="rounded-3xl bg-white p-5 ring-1 ring-sand-dark/50 lg:sticky lg:top-36 lg:self-start">
         <h2 className="mb-2 font-bold">আপনার অর্ডার</h2>
         <CartLines editable={false} />
       </aside>

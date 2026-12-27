@@ -16,6 +16,7 @@ const ART_COLORS: Partial<Record<string, string>> = {
   milk: "#8FA3AD",
   egg: "#D9A679",
   bottle: "#B8860B",
+  block: "#A8692F",
   mango: "#E2A21B",
 };
 

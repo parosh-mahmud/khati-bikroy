@@ -27,6 +27,7 @@ export default async function AdminCategoriesPage() {
         art: c.art,
         sortOrder: c.sortOrder,
         isActive: c.isActive,
+        inMenu: c.inMenu,
         productCount: c._count.products,
       }}
     />

@@ -194,6 +194,7 @@ const categorySchema = z.object({
   art: z.string().default("jar"),
   sortOrder: z.coerce.number().int().default(0),
   isActive: z.boolean(),
+  inMenu: z.boolean(),
 });
 
 export async function saveCategory(_prev: ActionState, formData: FormData): Promise<ActionState> {
@@ -208,6 +209,7 @@ export async function saveCategory(_prev: ActionState, formData: FormData): Prom
     art: formData.get("art") || "jar",
     sortOrder: formData.get("sortOrder") || 0,
     isActive: formData.get("isActive") === "on",
+    inMenu: formData.get("inMenu") === "on",
   });
   if (!parsed.success) return { error: "সব তথ্য ঠিকমতো দিন (slug: a-z, 0-9, -)" };
   const { id, ...data } = parsed.data;
