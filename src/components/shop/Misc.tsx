@@ -96,7 +96,7 @@ export function Logo({ light = false }: { light?: boolean }) {
     <Link href="/" className="group flex items-center gap-2" aria-label={`${site.nameBn} হোম`}>
       <Image src={logoMark} alt="" unoptimized loading="eager" className="h-9 w-9 shrink-0" />
       <span className="flex flex-col leading-none">
-        <span className={`whitespace-nowrap font-display text-2xl ${light ? "text-cream" : "text-paddy"}`}>{site.nameBn}</span>
+        <span className={`whitespace-nowrap font-display text-2xl font-normal ${light ? "text-cream" : "text-paddy"}`}>{site.nameBn}</span>
         <span className={`font-latin text-[9px] font-semibold tracking-[0.3em] ${light ? "text-cream/70" : "text-ink-soft"}`}>
           KHATIBIKROY
         </span>
