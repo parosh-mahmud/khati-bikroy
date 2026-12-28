@@ -16,7 +16,10 @@ export const site = {
   },
 };
 
-/** Delivery pricing (taka). */
+/** Delivery is free on every order. Set to false to bring back the charges below. */
+export const FREE_DELIVERY: boolean = true;
+
+/** Delivery areas, and what they cost (taka) when delivery is not free. */
 export const delivery = {
   INSIDE_JASHORE: { labelBn: "যশোরের ভিতরে", labelEn: "Inside Jashore", charge: 70, days: "১-২ দিন" },
   OUTSIDE_JASHORE: { labelBn: "যশোরের বাইরে", labelEn: "Outside Jashore", charge: 130, days: "২-৪ দিন" },
@@ -29,7 +32,11 @@ const pastAreas: Record<string, string> = { INSIDE_DHAKA: "Inside Dhaka", OUTSID
 
 export const areaLabel = (area: string) => delivery[area as DeliveryArea]?.labelEn ?? pastAreas[area] ?? area;
 
+/** Without FREE_DELIVERY, orders from this amount still get free delivery. */
 export const FREE_SHIPPING_THRESHOLD = 2500;
+
+export const deliveryChargeFor = (subtotal: number, area: DeliveryArea) =>
+  FREE_DELIVERY || subtotal >= FREE_SHIPPING_THRESHOLD ? 0 : delivery[area].charge;
 
 export const ORDER_STATUSES = [
   "PENDING",

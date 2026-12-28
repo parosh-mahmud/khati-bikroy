@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { ProductArt } from "@/components/art/ProductArt";
 import { bn, discountPercent, taka } from "@/lib/format";
-import { site, whatsappLink } from "@/lib/site";
+import { FREE_DELIVERY, site, whatsappLink } from "@/lib/site";
 import { AddToCartButton } from "./AddToCartButton";
 import { Icon, WhatsAppIcon } from "./Misc";
 import { OrderNowButton } from "./OrderNowButton";
@@ -123,6 +123,11 @@ export function ProductDetail({ product }: { product: DetailProduct }) {
           </div>
         )}
 
+        {FREE_DELIVERY && (
+          <p className="mt-4 inline-flex items-center gap-2 rounded-full bg-paddy-light px-4 py-2 text-sm font-bold text-paddy">
+            <Icon name="truck" className="h-4 w-4" /> সারাদেশে ফ্রি ডেলিভারি
+          </p>
+        )}
         {product.summaryBn && <p className="mt-5 leading-relaxed text-ink-soft">{product.summaryBn}</p>}
 
         <div className="mt-6">
@@ -231,6 +236,7 @@ export function ProductDetail({ product }: { product: DetailProduct }) {
             )
           ) : (
             <ul className="list-disc space-y-1 pl-5 text-sm text-ink-soft">
+              {FREE_DELIVERY && <li className="font-semibold text-paddy">সব অর্ডারে ডেলিভারি ফ্রি।</li>}
               <li>যশোরের ভিতরে ১-২ দিন, যশোরের বাইরে ২-৪ দিনে ডেলিভারি।</li>
               <li>ডেলিভারিম্যানের সামনে পণ্য দেখে নিয়ে মূল্য পরিশোধ করুন।</li>
               <li>পণ্যে সমস্যা থাকলে সাথে সাথে ফেরত দিন — কোনো প্রশ্ন ছাড়াই।</li>

@@ -1,7 +1,7 @@
 import { z } from "zod";
 import { db } from "@/lib/db";
 import { normalizePhone } from "@/lib/format";
-import { delivery, FREE_SHIPPING_THRESHOLD, MANUAL_ORDER_SOURCES, PAYMENT_METHODS } from "@/lib/site";
+import { deliveryChargeFor, MANUAL_ORDER_SOURCES, PAYMENT_METHODS } from "@/lib/site";
 
 export const orderInputSchema = z.object({
   name: z.string().trim().min(2, "নাম লিখুন").max(80),
@@ -44,10 +44,6 @@ type ManualOrder = z.output<typeof manualOrderSchema> & { createdBy: string };
 export type OrderInput = z.input<typeof orderInputSchema>;
 
 export class OrderError extends Error {}
-
-export function calcDelivery(subtotal: number, area: keyof typeof delivery) {
-  return subtotal >= FREE_SHIPPING_THRESHOLD ? 0 : delivery[area].charge;
-}
 
 function makeOrderNo() {
   const d = new Date();
@@ -101,7 +97,7 @@ export async function createOrder(raw: unknown, manual?: ManualOrder) {
     });
 
     const subtotal = lines.reduce((s, l) => s + l.lineTotal, 0);
-    const deliveryCharge = manual?.deliveryCharge ?? calcDelivery(subtotal, input.area);
+    const deliveryCharge = manual?.deliveryCharge ?? deliveryChargeFor(subtotal, input.area);
     const discount = manual?.discount ?? 0;
     if (discount > subtotal) throw new OrderError("ছাড় পণ্যের দামের চেয়ে বেশি হতে পারে না।");
 

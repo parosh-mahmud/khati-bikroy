@@ -1,6 +1,7 @@
 import Link from "next/link";
 import type { ProductWithRelations } from "@/lib/data";
 import { discountPercent, taka } from "@/lib/format";
+import { FREE_DELIVERY } from "@/lib/site";
 import { AddToCartButton } from "./AddToCartButton";
 import { OrderNowButton } from "./OrderNowButton";
 import { ProductImage } from "./ProductImage";
@@ -49,7 +50,7 @@ export function ProductCard({ product }: { product: ProductWithRelations }) {
             </>
           )}
         </div>
-        <p className="mt-0.5 text-xs text-ink-soft">{v.label}{product.variants.length > 1 ? " থেকে" : ""}</p>
+        <p className="mt-0.5 text-xs text-ink-soft">{v.label}{product.variants.length > 1 ? " থেকে" : ""}{FREE_DELIVERY && <span className="font-semibold text-paddy"> · ফ্রি ডেলিভারি</span>}</p>
         <div className="mt-auto grid gap-2 pt-3 sm:grid-cols-2">
           <AddToCartButton
             variant="outline"

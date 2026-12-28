@@ -56,7 +56,7 @@ export default async function AdminOrderPage(props: PageProps<"/admin/orders/[id
             </table>
             <dl className="mt-4 space-y-1 border-t border-gray-100 pt-4 text-sm">
               <div className="flex justify-between"><dt className="text-gray-500">Subtotal</dt><dd>{tk(order.subtotal)}</dd></div>
-              <div className="flex justify-between"><dt className="text-gray-500">Delivery</dt><dd>{tk(order.deliveryCharge)}</dd></div>
+              <div className="flex justify-between"><dt className="text-gray-500">Delivery</dt><dd>{order.deliveryCharge ? tk(order.deliveryCharge) : "Free"}</dd></div>
               {order.discount > 0 && <div className="flex justify-between"><dt className="text-gray-500">Discount</dt><dd>−{tk(order.discount)}</dd></div>}
               <div className="flex justify-between text-base font-bold"><dt>Total</dt><dd>{tk(order.total)}</dd></div>
               <div className="flex justify-between"><dt className="text-gray-500">Paid</dt><dd>{tk(order.paidAmount)}</dd></div>

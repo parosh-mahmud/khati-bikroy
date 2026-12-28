@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useEffect } from "react";
 import { bn, taka } from "@/lib/format";
-import { FREE_SHIPPING_THRESHOLD } from "@/lib/site";
+import { FREE_DELIVERY, FREE_SHIPPING_THRESHOLD } from "@/lib/site";
 import { cartSubtotal, useCart, type CartItem } from "@/store/cart";
 import { Icon } from "./Misc";
 import { OrderForm } from "./OrderForm";
@@ -124,6 +124,7 @@ function CartLines({ editable = true }: { editable?: boolean }) {
 }
 
 function FreeShippingBar({ subtotal }: { subtotal: number }) {
+  if (FREE_DELIVERY) return <p className="rounded-2xl bg-paddy-light p-4 text-sm font-bold">🚚 সব অর্ডারে ডেলিভারি ফ্রি</p>;
   const left = FREE_SHIPPING_THRESHOLD - subtotal;
   const pct = Math.min(100, (subtotal / FREE_SHIPPING_THRESHOLD) * 100);
   return (
@@ -155,7 +156,7 @@ export function CartView() {
             <span className="text-ink-soft">সাবটোটাল</span>
             <span className="text-2xl font-bold">{taka(subtotal)}</span>
           </div>
-          <p className="mt-1 text-xs text-ink-soft">ডেলিভারি চার্জ চেকআউটে যোগ হবে</p>
+          <p className="mt-1 text-xs text-ink-soft">{FREE_DELIVERY ? "ডেলিভারি চার্জ নেই" : "ডেলিভারি চার্জ চেকআউটে যোগ হবে"}</p>
           <Link href="/checkout" className="mt-5 flex h-14 items-center justify-center rounded-xl bg-turmeric text-lg font-bold text-ink hover:bg-turmeric-dark">
             চেকআউট করুন →
           </Link>

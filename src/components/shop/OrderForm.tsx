@@ -3,7 +3,7 @@
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { bn, taka } from "@/lib/format";
-import { delivery, FREE_SHIPPING_THRESHOLD, site, whatsappLink, type DeliveryArea } from "@/lib/site";
+import { delivery, deliveryChargeFor, site, whatsappLink, type DeliveryArea } from "@/lib/site";
 import { Icon, WhatsAppIcon } from "./Misc";
 
 export type OrderLine = { variantId: string; qty: number; price: number; nameBn: string; label: string };
@@ -25,7 +25,7 @@ export function OrderForm({ items, onPlaced }: Props) {
   const [errors, setErrors] = useState<FieldErrors>({});
 
   const subtotal = items.reduce((s, i) => s + i.qty * i.price, 0);
-  const deliveryCharge = subtotal >= FREE_SHIPPING_THRESHOLD ? 0 : delivery[area].charge;
+  const deliveryCharge = deliveryChargeFor(subtotal, area);
   const total = subtotal + deliveryCharge;
 
   async function onSubmit(e: React.FormEvent<HTMLFormElement>) {
@@ -103,7 +103,7 @@ export function OrderForm({ items, onPlaced }: Props) {
                     <span className="text-xs text-ink-soft">{d.days}</span>
                   </span>
                 </span>
-                <span className="font-bold">{subtotal >= FREE_SHIPPING_THRESHOLD ? "ফ্রি" : taka(d.charge)}</span>
+                <span className="font-bold">{deliveryChargeFor(subtotal, key) === 0 ? "ফ্রি" : taka(deliveryChargeFor(subtotal, key))}</span>
               </label>
             );
           })}
@@ -130,7 +130,7 @@ export function OrderForm({ items, onPlaced }: Props) {
         </div>
         <div className="flex justify-between">
           <span className="text-ink-soft">ডেলিভারি চার্জ</span>
-          <span>{deliveryCharge === 0 ? "ফ্রি" : taka(deliveryCharge)}</span>
+          <span className={deliveryCharge === 0 ? "font-bold text-paddy" : ""}>{deliveryCharge === 0 ? "ফ্রি" : taka(deliveryCharge)}</span>
         </div>
         <div className="flex items-end justify-between border-t border-sand-dark pt-3">
           <span className="font-semibold">মোট</span>

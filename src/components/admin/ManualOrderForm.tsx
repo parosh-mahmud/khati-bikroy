@@ -6,7 +6,7 @@ import { createManualOrder, type ManualOrderPayload } from "@/app/admin/actions"
 import { lookupCustomer } from "@/app/admin/customer-actions";
 import type { CustomerRow } from "@/lib/customers";
 import { formatDate, normalizePhone, toLatinDigits } from "@/lib/format";
-import { delivery, FREE_SHIPPING_THRESHOLD, MANUAL_ORDER_SOURCES, PAYMENT_METHODS, paymentMethodLabel, sourceLabel, type DeliveryArea } from "@/lib/site";
+import { delivery, deliveryChargeFor, MANUAL_ORDER_SOURCES, PAYMENT_METHODS, paymentMethodLabel, sourceLabel, type DeliveryArea } from "@/lib/site";
 import { btnGhost, btnPrimary, Card, inputCls } from "./AdminUI";
 
 type ManualSource = ManualOrderPayload["source"];
@@ -92,7 +92,7 @@ export function ManualOrderForm({ options, initialCustomer }: { options: Option[
 
   const rows = lines.map((l) => ({ ...l, option: options.find((o) => o.id === l.variantId)! }));
   const subtotal = rows.reduce((s, r) => s + r.option.price * Number(r.quantity), 0);
-  const autoDelivery = subtotal >= FREE_SHIPPING_THRESHOLD ? 0 : delivery[f.area].charge;
+  const autoDelivery = deliveryChargeFor(subtotal, f.area);
   const deliveryCharge = f.deliveryCharge === "" ? autoDelivery : Number(f.deliveryCharge);
   const discount = Number(f.discount);
   const total = subtotal + deliveryCharge - discount;
@@ -260,7 +260,7 @@ export function ManualOrderForm({ options, initialCustomer }: { options: Option[
               inputMode="numeric"
               value={f.deliveryCharge}
               onChange={(e) => set("deliveryCharge", digits(e.target.value))}
-              placeholder={`${autoDelivery} (standard)`}
+              placeholder={autoDelivery ? `${autoDelivery} (standard)` : "Free"}
             />
           </label>
           <label className="block text-sm">
@@ -283,7 +283,7 @@ export function ManualOrderForm({ options, initialCustomer }: { options: Option[
           </div>
           <dl className="space-y-1 border-t border-gray-100 pt-4 text-sm">
             <div className="flex justify-between"><dt className="text-gray-500">Subtotal</dt><dd>{tk(subtotal)}</dd></div>
-            <div className="flex justify-between"><dt className="text-gray-500">Delivery</dt><dd>{tk(deliveryCharge)}</dd></div>
+            <div className="flex justify-between"><dt className="text-gray-500">Delivery</dt><dd>{deliveryCharge ? tk(deliveryCharge) : "Free"}</dd></div>
             {discount > 0 && <div className="flex justify-between"><dt className="text-gray-500">Discount</dt><dd>−{tk(discount)}</dd></div>}
             <div className="flex justify-between text-base font-bold"><dt>Total</dt><dd>{tk(total)}</dd></div>
             {paidAmount > 0 && <div className="flex justify-between"><dt className="text-gray-500">Paid</dt><dd>{tk(paidAmount)}</dd></div>}

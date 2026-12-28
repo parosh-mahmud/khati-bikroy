@@ -110,7 +110,7 @@ function Copy({ order, office }: { order: Order; office: boolean }) {
 
       <dl className="ml-auto mt-2 w-56 space-y-0.5">
         <div className="flex justify-between"><dt>Subtotal</dt><dd>{tk(order.subtotal)}</dd></div>
-        <div className="flex justify-between"><dt>Delivery</dt><dd>{tk(order.deliveryCharge)}</dd></div>
+        <div className="flex justify-between"><dt>Delivery</dt><dd>{order.deliveryCharge ? tk(order.deliveryCharge) : "Free"}</dd></div>
         {order.discount > 0 && <div className="flex justify-between"><dt>Discount</dt><dd>−{tk(order.discount)}</dd></div>}
         <div className="flex justify-between border-t border-black pt-1 font-semibold"><dt>Total</dt><dd>{tk(order.total)}</dd></div>
         {order.paidAmount > 0 && (
