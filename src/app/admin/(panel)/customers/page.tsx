@@ -4,7 +4,7 @@ import { btnGhost, btnPrimary, Card, PageTitle } from "@/components/admin/AdminU
 import { requireAdmin } from "@/lib/auth";
 import { CUSTOMER_SEGMENTS, CUSTOMER_SORTS, customerHref, customerTotals, listCustomers, parseCustomerFilters, segmentLabel, sortLabel } from "@/lib/customers";
 import { db } from "@/lib/db";
-import { formatDate } from "@/lib/format";
+import { bothNames, formatDate } from "@/lib/format";
 import { areaLabel, delivery } from "@/lib/site";
 
 export const metadata: Metadata = { title: "Customers" };
@@ -57,7 +57,7 @@ export default async function CustomersPage(props: PageProps<"/admin/customers">
         </select>
         <select name="product" defaultValue={filters.product ?? ""} aria-label="Bought product" className={`${field} max-w-56`}>
           <option value="">Bought any product</option>
-          {products.map((p) => <option key={p.id} value={p.id}>{p.nameEn} · {p.nameBn}</option>)}
+          {products.map((p) => <option key={p.id} value={p.id}>{bothNames(p, " · ")}</option>)}
         </select>
         <label className="text-xs text-gray-500">Last order from <input type="date" name="from" defaultValue={filters.from} className={field} /></label>
         <label className="text-xs text-gray-500">to <input type="date" name="to" defaultValue={filters.to} className={field} /></label>

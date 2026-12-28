@@ -19,7 +19,7 @@ export function ProductCard({ product }: { product: ProductWithRelations }) {
         className="relative block aspect-square overflow-hidden rounded-2xl bg-white ring-1 ring-sand-dark/50 transition group-hover:ring-paddy/40"
       >
         <div className="absolute inset-0 transition duration-500 group-hover:scale-105">
-          <ProductImage image={image} alt={product.nameBn} art={product.art} artColor={product.artColor} />
+          <ProductImage whole image={image} alt={product.nameBn} art={product.art} artColor={product.artColor} />
         </div>
         {off > 0 && (
           <span className="absolute left-3 top-3 rounded-full bg-clay px-2.5 py-1 text-xs font-semibold text-white">
@@ -36,7 +36,7 @@ export function ProductCard({ product }: { product: ProductWithRelations }) {
       <div className="mt-3 flex flex-1 flex-col">
         <Link href={`/product/${product.slug}`} className="line-clamp-1 font-semibold leading-snug hover:text-paddy">
           {product.nameBn}
-          <span className="font-latin text-[13px] font-medium uppercase tracking-wide text-ink-soft"> | {product.nameEn}</span>
+          {product.nameEn && <span className="font-latin text-[13px] font-medium uppercase tracking-wide text-ink-soft"> | {product.nameEn}</span>}
         </Link>
         <div className="mt-1.5 flex flex-wrap items-center gap-2">
           <span className="text-lg font-bold text-clay">{taka(v.price)}</span>

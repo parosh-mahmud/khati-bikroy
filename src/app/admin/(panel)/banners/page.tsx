@@ -43,7 +43,7 @@ export default async function AdminBannersPage() {
             <section key={slot} aria-labelledby={`slot-${slot}`}>
               <h2 id={`slot-${slot}`} className="font-semibold">{bannerSlot[slot].label}</h2>
               <p className="mb-3 text-xs text-gray-500">
-                Best size: {bannerSlot[slot].size} pixels.{" "}
+                Good size: {bannerSlot[slot].size} pixels, but the whole picture always shows. The banner takes the shape of the first picture, so use the same size for all pictures here.{" "}
                 {slot === "MAIN" ? "Keep writing large, because phones show this small." : "Shows beside the big banner on computers and below it on phones."}
               </p>
               <div className="space-y-3">

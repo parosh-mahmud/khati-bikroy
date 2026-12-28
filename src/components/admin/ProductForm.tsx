@@ -8,6 +8,7 @@ import { ART_KEYS, ProductArt } from "@/components/art/ProductArt";
 import { slugify } from "@/lib/format";
 import { shrinkPhoto } from "@/lib/shrink-photo";
 import { btnGhost, btnPrimary, Card, inputCls } from "./AdminUI";
+import { RichTextEditor } from "./RichTextEditor";
 
 type Variant = { id?: string; label: string; price: string; comparePrice: string; stock: string };
 type Img = { url: string; alt: string };
@@ -112,18 +113,20 @@ export function ProductForm({
           <div className="grid gap-4 md:grid-cols-2">
             <label className="text-sm">
               <span className="mb-1 block font-medium">Name (বাংলা) *</span>
-              <input className={inputCls} value={f.nameBn} onChange={(e) => set("nameBn", e.target.value)} required />
+              <input className={inputCls} value={f.nameBn} onChange={(e) => {
+                set("nameBn", e.target.value);
+                if (!slugTouched && !f.nameEn.trim()) set("slug", slugify(e.target.value));
+              }} required />
             </label>
             <label className="text-sm">
-              <span className="mb-1 block font-medium">Name (English) *</span>
+              <span className="mb-1 block font-medium">Name (English, optional)</span>
               <input
                 className={inputCls}
                 value={f.nameEn}
                 onChange={(e) => {
                   set("nameEn", e.target.value);
-                  if (!slugTouched) set("slug", slugify(e.target.value));
+                  if (!slugTouched) set("slug", slugify(e.target.value.trim() || f.nameBn));
                 }}
-                required
               />
             </label>
             <label className="text-sm">
@@ -162,10 +165,10 @@ export function ProductForm({
             <span className="mb-1 block font-medium">Short summary (বাংলা)</span>
             <input className={inputCls} value={f.summaryBn} onChange={(e) => set("summaryBn", e.target.value)} />
           </label>
-          <label className="mt-4 block text-sm">
+          <div className="mt-4 text-sm">
             <span className="mb-1 block font-medium">Description (বাংলা)</span>
-            <textarea rows={5} className={inputCls} value={f.descriptionBn} onChange={(e) => set("descriptionBn", e.target.value)} />
-          </label>
+            <RichTextEditor label="Description" initialHtml={f.descriptionBn} onChange={(html) => set("descriptionBn", html)} />
+          </div>
         </Card>
 
         <Card>

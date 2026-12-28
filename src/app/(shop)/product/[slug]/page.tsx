@@ -5,7 +5,8 @@ import { Suspense } from "react";
 import { Container, Icon } from "@/components/shop/Misc";
 import { ProductGrid } from "@/components/shop/ProductCard";
 import { ProductDetail } from "@/components/shop/ProductDetail";
-import { getProductBySlug, getProductSlugs, getRelatedProducts } from "@/lib/data";
+import { getDescriptionHtml, getProductBySlug, getProductSlugs, getRelatedProducts } from "@/lib/data";
+import { bothNames } from "@/lib/format";
 import { site } from "@/lib/site";
 
 export async function generateStaticParams() {
@@ -20,7 +21,7 @@ export async function generateMetadata(props: PageProps<"/product/[slug]">): Pro
   const p = await getProductBySlug(slug);
   if (!p) return {};
   return {
-    title: `${p.nameBn} | ${p.nameEn}`,
+    title: bothNames(p),
     description: p.summaryBn ?? undefined,
     openGraph: { images: p.images[0]?.url ? [p.images[0].url] : undefined },
   };
@@ -58,12 +59,15 @@ async function ProductContent({ params }: { params: PageProps<"/product/[slug]">
   const { slug } = await params;
   const product = await getProductBySlug(slug);
   if (!product) notFound();
-  const related = await getRelatedProducts(product.categoryId, product.category.parentId, product.id);
+  const [related, descriptionHtml] = await Promise.all([
+    getRelatedProducts(product.categoryId, product.category.parentId, product.id),
+    getDescriptionHtml(product.descriptionBn),
+  ]);
 
   const jsonLd = {
     "@context": "https://schema.org",
     "@type": "Product",
-    name: `${product.nameBn} | ${product.nameEn}`,
+    name: bothNames(product),
     description: product.summaryBn,
     brand: { "@type": "Brand", name: site.nameEn },
     offers: product.variants.map((v) => ({
@@ -97,7 +101,7 @@ async function ProductContent({ params }: { params: PageProps<"/product/[slug]">
             nameBn: product.nameBn,
             nameEn: product.nameEn,
             summaryBn: product.summaryBn,
-            descriptionBn: product.descriptionBn,
+            descriptionHtml,
             origin: product.origin,
             art: product.art,
             artColor: product.artColor,

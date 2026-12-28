@@ -25,6 +25,7 @@ const paths: Record<string, React.ReactNode> = {
       <circle cx="17" cy="19" r="1.5" />
     </>
   ),
+  expand: <path d="M9 4H4v5M15 4h5v5M9 20H4v-5M15 20h5v-5" />,
   chevron: <path d="m6 9 6 6 6-6" />,
   menu: <path d="M4 7h16M4 12h16M4 17h16" />,
   close: <path d="M6 6l12 12M18 6 6 18" />,

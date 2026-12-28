@@ -87,7 +87,7 @@ export default async function AdminDashboard() {
               {lowStock.map((v) => (
                 <li key={v.id} className="flex justify-between py-2">
                   <Link href={`/admin/products/${v.product.id}`} className="hover:text-paddy">
-                    {v.product.nameEn} <span className="text-gray-500">({v.label})</span>
+                    {v.product.nameEn || v.product.nameBn} <span className="text-gray-500">({v.label})</span>
                   </Link>
                   <span className={v.stock <= 0 ? "font-semibold text-red-600" : "text-amber-600"}>{v.stock}</span>
                 </li>

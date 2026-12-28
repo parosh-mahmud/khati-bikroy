@@ -180,12 +180,12 @@ export function ManualOrderForm({ options, initialCustomer }: { options: Option[
                   <div className="min-w-40 flex-1">
                     <p className="font-medium">{o.nameBn}</p>
                     <p className="text-xs text-gray-500">
-                      {o.nameEn} · {o.label} · {tk(o.price)}
+                      {[o.nameEn, o.label, tk(o.price)].filter(Boolean).join(" · ")}
                     </p>
                     {Number(quantity) > o.stock && <p className="text-xs text-red-600">Only {o.stock} in stock</p>}
                   </div>
                   <input
-                    aria-label={`Quantity of ${o.nameEn} ${o.label}`}
+                    aria-label={`Quantity of ${o.nameEn || o.nameBn} ${o.label}`}
                     className={`${inputCls} !w-20`}
                     inputMode="numeric"
                     value={quantity}
@@ -223,7 +223,7 @@ export function ManualOrderForm({ options, initialCustomer }: { options: Option[
                   className="flex w-full items-center justify-between gap-3 px-3 py-2 text-left hover:bg-paddy-light disabled:opacity-50"
                 >
                   <span>
-                    {o.nameBn} <span className="text-gray-500">{o.nameEn} · {o.label}</span>
+                    {o.nameBn} <span className="text-gray-500">{[o.nameEn, o.label].filter(Boolean).join(" · ")}</span>
                   </span>
                   <span className="shrink-0 text-xs text-gray-500">
                     {tk(o.price)} · {o.stock < 1 ? "out of stock" : `${o.stock} in stock`}

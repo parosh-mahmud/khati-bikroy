@@ -7,6 +7,7 @@ import { Container, Icon, TrustBadges } from "@/components/shop/Misc";
 import { ProductGrid } from "@/components/shop/ProductCard";
 import { SectionHeading } from "@/components/shop/SectionHeading";
 import { getAllProducts, getBanners, getCategories, getFeaturedProducts } from "@/lib/data";
+import { slotRatio } from "@/lib/banners";
 import { site } from "@/lib/site";
 
 function EditorialBanner({
@@ -53,6 +54,8 @@ export default async function HomePage() {
   ]);
   const mainBanners = banners.filter((b) => b.slot === "MAIN");
   const sideBanners = banners.filter((b) => b.slot === "SIDE");
+  const mainRatio = slotRatio("MAIN", mainBanners[0]?.ratio);
+  const sideRatio = slotRatio("SIDE", sideBanners[0]?.ratio);
   const heroProducts = hot.map((p) => ({
     slug: p.slug,
     nameBn: p.nameBn,
@@ -70,11 +73,14 @@ export default async function HomePage() {
           {/* for search engines and screen readers */}
           <h1 className="sr-only">{site.nameBn} — {site.taglineBn}</h1>
           {mainBanners.length > 0 ? (
-            <div className={`grid gap-3 md:gap-4 ${sideBanners.length > 0 ? "md:grid-cols-[25fr_12fr]" : ""}`}>
-              <BannerSlider slot="MAIN" banners={mainBanners} sizes={sideBanners.length > 0 ? "(min-width: 768px) 66vw, 100vw" : "100vw"} />
+            // columns as wide as the pictures' shapes, so both end up the same height with nothing cut off
+            <div
+              className={`grid gap-3 md:gap-4 ${sideBanners.length > 0 ? "md:grid-cols-[var(--banner-cols)]" : ""}`}
+              style={{ "--banner-cols": `${mainRatio}fr ${sideRatio}fr` } as React.CSSProperties}
+            >
+              <BannerSlider slot="MAIN" ratio={mainRatio} banners={mainBanners} sizes={sideBanners.length > 0 ? "(min-width: 768px) 80vw, 100vw" : "100vw"} />
               {sideBanners.length > 0 && (
-                // on computers it takes the big banner's height
-                <BannerSlider slot="SIDE" banners={sideBanners} sizes="(min-width: 768px) 33vw, 100vw" intervalMs={7000} className="md:aspect-auto" />
+                <BannerSlider slot="SIDE" ratio={sideRatio} banners={sideBanners} sizes="(min-width: 768px) 40vw, 100vw" intervalMs={7000} />
               )}
             </div>
           ) : (

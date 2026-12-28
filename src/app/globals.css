@@ -19,9 +19,9 @@
 }
 
 @theme inline {
-  --font-sans: var(--font-hind), var(--font-inter), ui-sans-serif, system-ui, sans-serif;
-  --font-display: var(--font-galada), var(--font-hind), serif;
-  --font-latin: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --font-sans: var(--font-digits), var(--font-hind), var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-galada), var(--font-digits), var(--font-hind), serif;
+  --font-latin: var(--font-digits), var(--font-inter), ui-sans-serif, system-ui, sans-serif;
 }
 
 body {
@@ -83,6 +83,71 @@ body {
     transform: translateY(0);
     opacity: 1;
   }
+}
+
+/* Product descriptions: the admin editor and the store look the same */
+.rich-text {
+  line-height: 1.7;
+  overflow-wrap: anywhere;
+}
+.rich-text > * + * {
+  margin-top: 0.75em;
+}
+.rich-text :is(h2, h3, h4) {
+  font-weight: 700;
+  line-height: 1.35;
+  color: var(--color-ink);
+}
+.rich-text h2 {
+  font-size: 1.6em;
+}
+.rich-text h3 {
+  font-size: 1.3em;
+}
+.rich-text h4 {
+  font-size: 1.1em;
+}
+.rich-text strong,
+.rich-text b {
+  font-weight: 700;
+}
+.rich-text ul,
+.rich-text ol {
+  padding-left: 1.5em;
+}
+.rich-text ul {
+  list-style: disc;
+}
+.rich-text ol {
+  list-style: decimal;
+}
+.rich-text a {
+  color: var(--color-paddy);
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.rich-text blockquote {
+  border-left: 3px solid var(--color-turmeric);
+  padding-left: 1em;
+}
+.rich-text hr {
+  border-color: var(--color-sand-dark);
+}
+.rich-text img {
+  height: auto;
+  max-width: 100%;
+  border-radius: 0.75rem;
+}
+.rich-text p:empty::before {
+  content: "\200b"; /* keep blank lines */
+}
+
+dialog.photo-viewer::backdrop {
+  background: #0b120b;
+}
+html:has(dialog.photo-viewer[open]) {
+  overflow: hidden;
 }
 
 .scrollbar-none {

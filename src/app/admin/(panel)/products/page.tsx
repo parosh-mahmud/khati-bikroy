@@ -56,8 +56,8 @@ export default async function AdminProductsPage() {
                       )}
                     </div>
                     <div>
-                      <Link href={`/admin/products/${p.id}`} className="font-semibold hover:text-paddy">{p.nameEn}</Link>
-                      <p className="font-sans text-xs text-gray-500">{p.nameBn}</p>
+                      <Link href={`/admin/products/${p.id}`} className="font-semibold hover:text-paddy">{p.nameEn || p.nameBn}</Link>
+                      {p.nameEn && <p className="font-sans text-xs text-gray-500">{p.nameBn}</p>}
                     </div>
                   </div>
                 </td>
@@ -84,7 +84,7 @@ export default async function AdminProductsPage() {
                     <Link href={`/product/${p.slug}`} target="_blank" className="text-gray-500">View</Link>
                     <form action={deleteProduct}>
                       <input type="hidden" name="id" value={p.id} />
-                      <ConfirmSubmit message={`Delete "${p.nameEn}"? Products with past orders are hidden instead.`} className="text-red-600">
+                      <ConfirmSubmit message={`Delete "${p.nameEn || p.nameBn}"? Products with past orders are hidden instead.`} className="text-red-600">
                         Delete
                       </ConfirmSubmit>
                     </form>

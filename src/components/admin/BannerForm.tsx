@@ -82,15 +82,15 @@ export function BannerForm({
         className="grid gap-4 lg:grid-cols-[minmax(0,380px)_1fr]"
       >
         <div>
-          <div className={`relative overflow-hidden rounded-xl bg-gray-100 ${bannerSlot[slot].aspect} ${f.isActive ? "" : "opacity-50"}`}>
+          <div className={`relative overflow-hidden rounded-xl bg-gray-100 ${f.isActive ? "" : "opacity-50"}`}>
             {f.imageUrl ? (
               <>
                 {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={f.imageUrl} alt={f.title} className="absolute inset-0 h-full w-full object-cover" />
+                <img src={f.imageUrl} alt={f.title} className="block h-auto w-full" />
                 {f.showTitle && f.title && <BannerTitle title={f.title} />}
               </>
             ) : (
-              <p className="grid h-full place-items-center text-xs text-gray-500">{banner ? "No picture" : `New ${bannerSlot[slot].label.toLowerCase()}`}</p>
+              <p className="grid place-items-center text-xs text-gray-500" style={{ aspectRatio: bannerSlot[slot].ratio }}>{banner ? "No picture" : `New ${bannerSlot[slot].label.toLowerCase()}`}</p>
             )}
           </div>
           <div className="mt-2 flex flex-wrap gap-2">

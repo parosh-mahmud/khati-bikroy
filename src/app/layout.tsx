@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { Galada, Hind_Siliguri, Inter } from "next/font/google";
+import localFont from "next/font/local";
 import { site } from "@/lib/site";
 import "./globals.css";
 
@@ -7,6 +8,16 @@ const hind = Hind_Siliguri({
   variable: "--font-hind",
   subsets: ["bengali", "latin"],
   weight: ["400", "500", "600", "700"],
+});
+
+// Hind Siliguri draws ১ so small that it is hard to read, so the digits ০-৯ (and
+// nothing else) come from Noto Sans Bengali (SIL Open Font License).
+const digits = localFont({
+  src: "../assets/fonts/bangla-digits.woff2",
+  variable: "--font-digits",
+  weight: "400 700",
+  declarations: [{ prop: "unicode-range", value: "U+09E6-09EF" }],
+  adjustFontFallback: false, // its fallback would take over every other letter
 });
 
 const galada = Galada({
@@ -42,7 +53,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
       lang="bn"
-      className={`${hind.variable} ${galada.variable} ${inter.variable} h-full antialiased`}
+      className={`${digits.variable} ${hind.variable} ${galada.variable} ${inter.variable} h-full antialiased`}
     >
       <body className="flex min-h-full flex-col font-sans">{children}</body>
     </html>

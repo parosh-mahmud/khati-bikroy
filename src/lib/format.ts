@@ -51,11 +51,39 @@ export function dhakaDay(day: string) {
 /** Today's date in Bangladesh as "YYYY-MM-DD". */
 export const dhakaToday = () => new Date().toLocaleDateString("en-CA", { timeZone: "Asia/Dhaka" });
 
+const BN_LATIN: Record<string, string> = {
+  অ: "o", আ: "a", ই: "i", ঈ: "i", উ: "u", ঊ: "u", ঋ: "ri", এ: "e", ঐ: "oi", ও: "o", ঔ: "ou",
+  "া": "a", "ি": "i", "ী": "i", "ু": "u", "ূ": "u", "ৃ": "ri", "ে": "e", "ৈ": "oi", "ো": "o", "ৌ": "ou",
+  "ং": "ng", "ঃ": "h", "ৎ": "t",
+};
+const BN_CONSONANTS: Record<string, string> = {
+  ক: "k", খ: "kh", গ: "g", ঘ: "gh", ঙ: "ng", চ: "ch", ছ: "ch", জ: "j", ঝ: "jh", ঞ: "n", ট: "t", ঠ: "th", ড: "d", ঢ: "dh", ণ: "n",
+  ত: "t", থ: "th", দ: "d", ধ: "dh", ন: "n", প: "p", ফ: "f", ব: "b", ভ: "bh", ম: "m", য: "j", র: "r", ল: "l", শ: "sh", ষ: "sh", স: "s", হ: "h",
+};
+
+/** Rough English spelling of Bangla text, for web addresses: "রুই মাছ" -> "rui mach" */
+function banglaToLatin(s: string) {
+  return toLatinDigits(s)
+    .normalize("NFC") // writes ড় ঢ় য় as letter + dot
+    .replace(/\u09cdয/g, "y")
+    // a consonant with no vowel sign, inside a word, is said with "o"
+    .replace(/([ক-হ])(?=[ক-হং])/g, (_, c: string) => `${BN_CONSONANTS[c] ?? ""}o`)
+    .replace(/[ডঢ]\u09bc/g, "r")
+    .replace(/য\u09bc/g, "y")
+    .replace(/[\u0980-\u09ff]/g, (c) => BN_CONSONANTS[c] ?? BN_LATIN[c] ?? "");
+}
+
+/** "রুই মাছ | Rui Fish", or only the Bangla name when there is no English one. */
+export function bothNames(p: { nameBn: string; nameEn: string }, separator = " | ") {
+  return [p.nameBn, p.nameEn].filter(Boolean).join(separator);
+}
+
 export function slugify(s: string) {
-  return s
+  return banglaToLatin(s)
     .toLowerCase()
     .trim()
     .replace(/[^a-z0-9\s-]/g, "")
     .replace(/\s+/g, "-")
-    .replace(/-+/g, "-");
+    .replace(/-+/g, "-")
+    .replace(/^-|-$/g, "");
 }

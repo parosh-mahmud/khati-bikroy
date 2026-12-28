@@ -46,7 +46,7 @@ export default async function AdminOrderPage(props: PageProps<"/admin/orders/[id
                       ) : (
                         <span className="font-medium">{it.nameBn}</span>
                       )}
-                      <p className="text-xs text-gray-500">{it.nameEn} · {it.variantLabel}</p>
+                      <p className="text-xs text-gray-500">{[it.nameEn, it.variantLabel].filter(Boolean).join(" · ")}</p>
                     </td>
                     <td className="py-2.5 text-gray-500">{tk(it.unitPrice)} × {it.quantity}</td>
                     <td className="py-2.5 text-right font-medium">{tk(it.lineTotal)}</td>

@@ -1,6 +1,8 @@
 import { cacheLife, cacheTag } from "next/cache";
 import type { Prisma } from "@/generated/prisma/client";
 import { db } from "@/lib/db";
+import { getPictureRatio } from "@/lib/picture-ratio";
+import { descriptionToHtml } from "@/lib/rich-text";
 
 /**
  * Public catalogue queries. All are cached with the "catalog" tag;
@@ -51,16 +53,17 @@ export async function getCategoryBySlug(slug: string) {
   });
 }
 
-/** Active homepage banners, both slots, in admin order. */
+/** Active homepage banners, both slots, in admin order, with each picture's shape. */
 export async function getBanners() {
   "use cache";
   cacheLife("hours");
   cacheTag("catalog");
-  return db.banner.findMany({
+  const banners = await db.banner.findMany({
     where: { isActive: true },
     orderBy: [{ sortOrder: "asc" }, { createdAt: "asc" }],
     select: { id: true, slot: true, imageUrl: true, title: true, showTitle: true, href: true },
   });
+  return Promise.all(banners.map(async (b) => ({ ...b, ratio: await getPictureRatio(b.imageUrl) })));
 }
 
 export async function getFeaturedProducts(take = 8) {
@@ -120,6 +123,13 @@ export async function searchProducts(query: string) {
     include: productInclude,
     take: 40,
   });
+}
+
+/** Cached, because cleaning the HTML is the same work every time. */
+export async function getDescriptionHtml(text: string | null) {
+  "use cache";
+  cacheLife("days");
+  return descriptionToHtml(text);
 }
 
 export async function getProductBySlug(slug: string) {

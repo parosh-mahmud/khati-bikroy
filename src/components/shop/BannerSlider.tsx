@@ -1,27 +1,28 @@
 "use client";
 
-import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
-import { bannerSlot, type BannerSlot } from "@/lib/banners";
+import type { BannerSlot } from "@/lib/banners";
 import { bn } from "@/lib/format";
 import { BannerTitle } from "./BannerTitle";
+import { WholePicture } from "./WholePicture";
 
 export type BannerSlide = { id: string; imageUrl: string; title: string; showTitle: boolean; href: string | null };
 
 /** Banner pictures side by side: swipe or use the dots; slides by itself when there are two or more. */
 export function BannerSlider({
   slot,
+  ratio,
   banners,
   sizes,
   intervalMs = 5000,
-  className = "",
 }: {
   slot: BannerSlot;
+  /** width / height of the whole slider */
+  ratio: number;
   banners: BannerSlide[];
   sizes: string;
   intervalMs?: number;
-  className?: string;
 }) {
   const track = useRef<HTMLDivElement>(null);
   const [active, setActive] = useState(0);
@@ -47,7 +48,8 @@ export function BannerSlider({
     <div
       role="group"
       aria-label={slot === "MAIN" ? "অফার ও পণ্যের ব্যানার" : "আরও অফার"}
-      className={`relative overflow-hidden rounded-2xl bg-sand md:rounded-3xl ${bannerSlot[slot].aspect} ${className}`}
+      className="relative overflow-hidden rounded-2xl bg-sand md:rounded-3xl"
+      style={{ aspectRatio: ratio }}
       onPointerEnter={(e) => e.pointerType === "mouse" && setPaused(true)}
       onPointerLeave={() => setPaused(false)}
       onFocus={() => setPaused(true)}
@@ -61,20 +63,18 @@ export function BannerSlider({
         {banners.map((b, i) => {
           const picture = (
             <>
-              <Image
+              <WholePicture
                 src={b.imageUrl}
                 alt={b.title}
-                fill
                 sizes={sizes}
                 quality={90}
                 loading={i === 0 ? "eager" : "lazy"}
                 fetchPriority={i === 0 && slot === "MAIN" ? "high" : "auto"}
-                className="object-cover"
               />
               {b.showTitle && <BannerTitle title={b.title} />}
             </>
           );
-          const cls = "relative h-full w-full shrink-0 snap-start snap-always";
+          const cls = "relative h-full w-full shrink-0 snap-start snap-always overflow-hidden";
           return b.href ? (
             <Link key={b.id} href={b.href} className={`${cls} focus-visible:outline-4 focus-visible:-outline-offset-4 focus-visible:outline-turmeric`}>
               {picture}

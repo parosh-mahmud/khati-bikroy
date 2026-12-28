@@ -5,6 +5,7 @@ import { ProductForm } from "@/components/admin/ProductForm";
 import { requireAdmin } from "@/lib/auth";
 import { getCategoryOptions } from "@/lib/categories";
 import { db } from "@/lib/db";
+import { descriptionToHtml } from "@/lib/rich-text";
 
 export default async function EditProductPage(props: PageProps<"/admin/products/[id]">) {
   await requireAdmin();
@@ -21,7 +22,7 @@ export default async function EditProductPage(props: PageProps<"/admin/products/
   return (
     <>
       <Link href="/admin/products" className="text-sm text-gray-500 hover:text-paddy">← Products</Link>
-      <PageTitle title={`Edit: ${product.nameEn}`}>
+      <PageTitle title={`Edit: ${product.nameEn || product.nameBn}`}>
         <Link href={`/product/${product.slug}`} target="_blank" className="text-sm text-paddy">View in store ↗</Link>
       </PageTitle>
       <ProductForm
@@ -33,7 +34,7 @@ export default async function EditProductPage(props: PageProps<"/admin/products/
           slug: product.slug,
           categoryId: product.categoryId,
           summaryBn: product.summaryBn ?? "",
-          descriptionBn: product.descriptionBn ?? "",
+          descriptionBn: descriptionToHtml(product.descriptionBn),
           origin: product.origin ?? "",
           art: product.art,
           artColor: product.artColor,

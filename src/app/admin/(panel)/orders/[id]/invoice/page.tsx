@@ -99,7 +99,7 @@ function Copy({ order, office }: { order: Order; office: boolean }) {
         <tbody>
           {order.items.map((it) => (
             <tr key={it.id} className="border-b border-gray-200">
-              <td className="py-1">{it.nameBn} <span className="text-gray-600">{it.nameEn} · {it.variantLabel}</span></td>
+              <td className="py-1">{it.nameBn} <span className="text-gray-600">{[it.nameEn, it.variantLabel].filter(Boolean).join(" · ")}</span></td>
               <td className="py-1 text-right">{tk(it.unitPrice)}</td>
               <td className="py-1 text-right">{it.quantity}</td>
               <td className="py-1 text-right">{tk(it.lineTotal)}</td>

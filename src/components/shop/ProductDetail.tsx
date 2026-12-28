@@ -7,6 +7,7 @@ import { site, whatsappLink } from "@/lib/site";
 import { AddToCartButton } from "./AddToCartButton";
 import { Icon, WhatsAppIcon } from "./Misc";
 import { OrderNowButton } from "./OrderNowButton";
+import { PhotoViewer } from "./PhotoViewer";
 import { ProductImage } from "./ProductImage";
 
 export type DetailProduct = {
@@ -15,7 +16,8 @@ export type DetailProduct = {
   nameBn: string;
   nameEn: string;
   summaryBn: string | null;
-  descriptionBn: string | null;
+  /** already cleaned on the server */
+  descriptionHtml: string;
   origin: string | null;
   art: string;
   artColor: string;
@@ -34,6 +36,7 @@ export function ProductDetail({ product }: { product: DetailProduct }) {
   const [vi, setVi] = useState(0);
   const [qty, setQty] = useState(1);
   const [img, setImg] = useState(0);
+  const [viewing, setViewing] = useState(false);
   const [tab, setTab] = useState<"desc" | "delivery">("desc");
 
   const v = product.variants[vi];
@@ -62,11 +65,16 @@ export function ProductDetail({ product }: { product: DetailProduct }) {
       <div>
         <div className="relative aspect-square overflow-hidden rounded-3xl bg-white ring-1 ring-sand-dark/50">
           {gallery ? (
-            <ProductImage image={gallery[img].url} alt={gallery[img].alt ?? product.nameBn} art={product.art} artColor={product.artColor} sizes="(min-width:1024px) 50vw, 100vw" priority />
+            <button type="button" onClick={() => setViewing(true)} aria-label="ছবি বড় করে দেখুন" className="absolute inset-0 cursor-zoom-in">
+              <ProductImage whole image={gallery[img].url} alt={gallery[img].alt || product.nameBn} art={product.art} artColor={product.artColor} sizes="(min-width:1024px) 50vw, 100vw" priority />
+              <span className="absolute bottom-3 right-3 grid h-10 w-10 place-items-center rounded-full bg-white/90 text-ink shadow">
+                <Icon name="expand" />
+              </span>
+            </button>
           ) : (
             <ProductArt art={product.art} color={product.artColor} className="h-full w-full" />
           )}
-          {off > 0 && <span className="absolute left-4 top-4 rounded-full bg-clay px-3 py-1 text-sm font-bold text-white">-{bn(off)}%</span>}
+          {off > 0 && <span className="pointer-events-none absolute left-4 top-4 rounded-full bg-clay px-3 py-1 text-sm font-bold text-white">-{bn(off)}%</span>}
         </div>
         {gallery && gallery.length > 1 && (
           <div className="mt-3 grid grid-cols-5 gap-3">
@@ -82,6 +90,14 @@ export function ProductDetail({ product }: { product: DetailProduct }) {
             ))}
           </div>
         )}
+        {gallery && viewing && (
+          <PhotoViewer
+            photos={gallery.map((g) => ({ url: g.url, alt: g.alt || product.nameBn }))}
+            index={img}
+            onIndex={setImg}
+            onClose={() => setViewing(false)}
+          />
+        )}
       </div>
 
       {/* Info */}
@@ -92,7 +108,7 @@ export function ProductDetail({ product }: { product: DetailProduct }) {
         </p>
         <h1 className="mt-2 text-3xl font-bold leading-tight md:text-4xl">
           {product.nameBn}
-          <span className="block font-latin text-xl font-medium text-ink-soft md:text-2xl">{product.nameEn}</span>
+          {product.nameEn && <span className="block font-latin text-xl font-medium text-ink-soft md:text-2xl">{product.nameEn}</span>}
         </h1>
 
         {v && (
@@ -208,7 +224,11 @@ export function ProductDetail({ product }: { product: DetailProduct }) {
             ))}
           </div>
           {tab === "desc" ? (
-            <p className="whitespace-pre-line text-sm leading-relaxed text-ink-soft">{product.descriptionBn ?? product.summaryBn}</p>
+            product.descriptionHtml ? (
+              <div className="rich-text text-sm text-ink-soft" dangerouslySetInnerHTML={{ __html: product.descriptionHtml }} />
+            ) : (
+              <p className="text-sm leading-relaxed text-ink-soft">{product.summaryBn}</p>
+            )
           ) : (
             <ul className="list-disc space-y-1 pl-5 text-sm text-ink-soft">
               <li>যশোরের ভিতরে ১-২ দিন, যশোরের বাইরে ২-৪ দিনে ডেলিভারি।</li>

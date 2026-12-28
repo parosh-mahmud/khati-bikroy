@@ -10,6 +10,7 @@ import { db } from "@/lib/db";
 import { toLatinDigits } from "@/lib/format";
 import { createOrder, manualOrderSchema, OrderError, type OrderInput } from "@/lib/orders";
 import { OPEN_STATUSES } from "@/lib/order-summary";
+import { descriptionToHtml } from "@/lib/rich-text";
 import { ORDER_STATUSES, PAYMENT_METHODS } from "@/lib/site";
 
 export type ActionState = { error?: string; ok?: boolean } | undefined;
@@ -83,7 +84,7 @@ export async function logout() {
 const productSchema = z.object({
   id: z.string().optional(),
   nameBn: z.string().trim().min(1, "বাংলা নাম দিন"),
-  nameEn: z.string().trim().min(1, "English name required"),
+  nameEn: z.string().trim(), // optional: "" when left empty
   slug: z
     .string()
     .trim()
@@ -91,7 +92,7 @@ const productSchema = z.object({
     .regex(/^[a-z0-9]+(-[a-z0-9]+)*$/, "Slug: lowercase letters, numbers and dashes only"),
   categoryId: z.string().min(1, "ক্যাটাগরি বাছুন"),
   summaryBn: z.string().trim().optional(),
-  descriptionBn: z.string().trim().optional(),
+  descriptionBn: z.string().max(50_000, "Description is too long").optional(),
   origin: z.string().trim().optional(),
   art: z.string().default("jar"),
   artColor: z.string().regex(/^#[0-9a-fA-F]{6}$/).default("#C4532E"),
@@ -128,7 +129,7 @@ export async function saveProduct(_prev: ActionState, formData: FormData): Promi
   const clean = {
     ...data,
     summaryBn: data.summaryBn || null,
-    descriptionBn: data.descriptionBn || null,
+    descriptionBn: descriptionToHtml(data.descriptionBn) || null,
     origin: data.origin || null,
   };
 
