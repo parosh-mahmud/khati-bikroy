@@ -2,12 +2,13 @@
 
 import { useState } from "react";
 import { ProductArt } from "@/components/art/ProductArt";
-import { bn, discountPercent, taka } from "@/lib/format";
+import { bn, taka } from "@/lib/format";
 import { FREE_DELIVERY, site, whatsappLink } from "@/lib/site";
 import { AddToCartButton } from "./AddToCartButton";
 import { Icon, WhatsAppIcon } from "./Misc";
 import { OrderNowButton } from "./OrderNowButton";
 import { PhotoViewer } from "./PhotoViewer";
+import { Price, SaveBadge } from "./Price";
 import { ProductImage } from "./ProductImage";
 
 export type DetailProduct = {
@@ -18,7 +19,7 @@ export type DetailProduct = {
   summaryBn: string | null;
   /** already cleaned on the server */
   descriptionHtml: string;
-  origin: string | null;
+  brand: string | null;
   art: string;
   artColor: string;
   categoryNameBn: string;
@@ -41,7 +42,6 @@ export function ProductDetail({ product }: { product: DetailProduct }) {
 
   const v = product.variants[vi];
   const soldOut = !v || v.stock <= 0;
-  const off = v ? discountPercent(v.price, v.comparePrice) : 0;
   const gallery = product.images.length > 0 ? product.images : null;
 
   const cartItem = v && {
@@ -74,7 +74,7 @@ export function ProductDetail({ product }: { product: DetailProduct }) {
           ) : (
             <ProductArt art={product.art} color={product.artColor} className="h-full w-full" />
           )}
-          {off > 0 && <span className="pointer-events-none absolute left-4 top-4 rounded-full bg-clay px-3 py-1 text-sm font-bold text-white">-{bn(off)}%</span>}
+          {v && <SaveBadge large price={v.price} comparePrice={v.comparePrice} />}
         </div>
         {gallery && gallery.length > 1 && (
           <div className="mt-3 grid grid-cols-5 gap-3">
@@ -104,7 +104,7 @@ export function ProductDetail({ product }: { product: DetailProduct }) {
       <div>
         <p className="text-sm text-ink-soft">
           {product.categoryNameBn}
-          {product.origin && <> · উৎস: <span className="font-semibold text-paddy">{product.origin}</span></>}
+          {product.brand && <> · ব্র্যান্ড: <span className="font-semibold text-paddy">{product.brand}</span></>}
         </p>
         <h1 className="mt-2 text-3xl font-bold leading-tight md:text-4xl">
           {product.nameBn}
@@ -112,14 +112,8 @@ export function ProductDetail({ product }: { product: DetailProduct }) {
         </h1>
 
         {v && (
-          <div className="mt-5 flex items-center gap-3 border-b border-sand-dark pb-5">
-            <span className="text-3xl font-bold text-clay">{taka(v.price)}</span>
-            {v.comparePrice && v.comparePrice > v.price && (
-              <>
-                <span className="text-lg text-ink-soft line-through">{taka(v.comparePrice)}</span>
-                <span className="rounded-full bg-turmeric/30 px-3 py-1 text-xs font-bold">সাশ্রয় {taka(v.comparePrice - v.price)}</span>
-              </>
-            )}
+          <div className="mt-5 border-b border-sand-dark pb-5">
+            <Price large price={v.price} comparePrice={v.comparePrice} />
           </div>
         )}
 

@@ -35,7 +35,7 @@ export default async function EditProductPage(props: PageProps<"/admin/products/
           categoryId: product.categoryId,
           summaryBn: product.summaryBn ?? "",
           descriptionBn: descriptionToHtml(product.descriptionBn),
-          origin: product.origin ?? "",
+          brand: product.brand ?? "",
           art: product.art,
           artColor: product.artColor,
           isFeatured: product.isFeatured,

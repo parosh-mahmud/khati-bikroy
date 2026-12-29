@@ -1,3 +1,4 @@
+import Image from "next/image";
 import Link from "next/link";
 import { ProductArt } from "@/components/art/ProductArt";
 import { VillageScene } from "@/components/art/VillageScene";
@@ -98,8 +99,12 @@ export default async function HomePage() {
           <div className="flex flex-wrap justify-center gap-x-4 gap-y-6 md:gap-10">
             {categories.map((c) => (
               <Link key={c.id} href={`/collection/${c.slug}`} className="group flex w-32 flex-col items-center text-center md:w-40">
-                <span className="grid aspect-square w-full place-items-center overflow-hidden rounded-full bg-sand ring-2 ring-transparent transition group-hover:ring-turmeric">
-                  <ProductArt art={c.art} backdrop={false} className="h-[80%] w-[80%] transition group-hover:scale-110" />
+                <span className="relative grid aspect-square w-full place-items-center overflow-hidden rounded-full bg-sand ring-2 ring-transparent transition group-hover:ring-turmeric">
+                  {c.imageUrl ? (
+                    <Image src={c.imageUrl} alt="" fill sizes="(min-width: 768px) 160px, 128px" className="object-cover transition group-hover:scale-110" />
+                  ) : (
+                    <ProductArt art={c.art} backdrop={false} className="h-[80%] w-[80%] transition group-hover:scale-110" />
+                  )}
                 </span>
                 <span className="mt-3 font-semibold leading-tight">{c.nameBn}</span>
                 <span className="font-latin text-[11px] uppercase tracking-wider text-ink-soft">{c.nameEn}</span>

@@ -6,7 +6,8 @@ import { saveProduct, type ProductPayload } from "@/app/admin/actions";
 import { formatSize, parseSize } from "@/lib/order-summary";
 import { ART_KEYS, ProductArt } from "@/components/art/ProductArt";
 import { slugify } from "@/lib/format";
-import { shrinkPhoto } from "@/lib/shrink-photo";
+import { nextSize } from "@/lib/next-size";
+import { PHOTO_SIDE, uploadSquarePhoto } from "@/lib/square-photo";
 import { btnGhost, btnPrimary, Card, inputCls } from "./AdminUI";
 import { RichTextEditor } from "./RichTextEditor";
 
@@ -21,7 +22,7 @@ export type ProductFormValue = {
   categoryId: string;
   summaryBn: string;
   descriptionBn: string;
-  origin: string;
+  brand: string;
   art: string;
   artColor: string;
   isFeatured: boolean;
@@ -46,7 +47,7 @@ export function ProductForm({
     categoryId: initial?.categoryId ?? categories[0]?.id ?? "",
     summaryBn: initial?.summaryBn ?? "",
     descriptionBn: initial?.descriptionBn ?? "",
-    origin: initial?.origin ?? "",
+    brand: initial?.brand ?? "",
     art: initial?.art ?? "jar",
     artColor: initial?.artColor ?? "#C4532E",
     isFeatured: initial?.isFeatured ?? false,
@@ -66,6 +67,7 @@ export function ProductForm({
   const [images, setImages] = useState<Img[]>(initial?.images.map((i) => ({ url: i.url, alt: i.alt ?? "" })) ?? []);
   const [uploading, setUploading] = useState(false);
   const [uploadError, setUploadError] = useState("");
+  const photosChanged = images.map((i) => i.url).join() !== (initial?.images ?? []).map((i) => i.url).join();
 
   const set = <K extends keyof typeof f>(k: K, v: (typeof f)[K]) => setF((p) => ({ ...p, [k]: v }));
 
@@ -87,20 +89,15 @@ export function ProductForm({
     if (!files.length) return;
     setUploading(true);
     setUploadError("");
-    try {
-      for (const file of files) {
-        const body = new FormData();
-        body.append("file", await shrinkPhoto(file));
-        const res = await fetch("/api/admin/upload", { method: "POST", body });
-        const data = await res.json().catch(() => ({}));
-        if (res.ok) setImages((p) => [...p, { url: data.url, alt: f.nameBn }]);
-        else setUploadError(`${file.name}: ${data.error ?? "Upload failed"}`);
+    for (const file of files) {
+      try {
+        const url = await uploadSquarePhoto(file);
+        setImages((p) => [...p, { url, alt: f.nameBn }]);
+      } catch (err) {
+        setUploadError(`${file.name}: ${err instanceof Error ? err.message : "Upload failed"}`);
       }
-    } catch {
-      setUploadError("Upload failed. Check your connection and try again.");
-    } finally {
-      setUploading(false);
     }
+    setUploading(false);
   }
 
   return (
@@ -153,8 +150,8 @@ export function ProductForm({
               </select>
             </label>
             <label className="text-sm">
-              <span className="mb-1 block font-medium">Origin (উৎস)</span>
-              <input className={inputCls} value={f.origin} onChange={(e) => set("origin", e.target.value)} placeholder="যেমন: যশোর" />
+              <span className="mb-1 block font-medium">Brand (ব্র্যান্ড, optional)</span>
+              <input className={inputCls} value={f.brand} maxLength={60} onChange={(e) => set("brand", e.target.value)} placeholder="যেমন: খাঁটি বিক্রয়" />
             </label>
             <label className="text-sm">
               <span className="mb-1 block font-medium">Sort order</span>
@@ -172,16 +169,7 @@ export function ProductForm({
         </Card>
 
         <Card>
-          <div className="mb-4 flex items-center justify-between">
-            <h2 className="font-semibold">Sizes & prices (৳)</h2>
-            <button
-              type="button"
-              className={btnGhost}
-              onClick={() => setVariants((p) => [...p, { label: "", price: "", comparePrice: "", stock: "100" }])}
-            >
-              + Add size
-            </button>
-          </div>
+          <h2 className="mb-4 font-semibold">Sizes & prices (৳)</h2>
           <div className="space-y-3">
             {variants.map((v, i) => (
               <div key={v.id ?? `new-${i}`} className="grid grid-cols-2 gap-2 md:grid-cols-[2fr_1fr_1fr_1fr_auto] md:items-end">
@@ -220,11 +208,21 @@ export function ProductForm({
               </div>
             ))}
           </div>
+          <div className="mt-4 flex flex-wrap items-center gap-3">
+            <button
+              type="button"
+              className={btnGhost}
+              onClick={() => setVariants((p) => [...p, { ...nextSize(p), stock: p.at(-1)?.stock || "100" }])}
+            >
+              + Add {nextSize(variants).label || "size"}
+            </button>
+            <p className="text-xs text-gray-500">Adds the next size and works out its price. You can change both.</p>
+          </div>
         </Card>
 
         <Card>
           <h2 className="mb-1 font-semibold">Photos</h2>
-          <p className="mb-4 text-xs text-gray-500">JPG/PNG/WEBP. Big photos are shrunk automatically. First photo is the main image. Without photos the illustration is shown.</p>
+          <p className="mb-4 text-xs text-gray-500">JPG/PNG/WEBP, any shape. Every photo is sized to a {PHOTO_SIDE} × {PHOTO_SIDE} square automatically, with nothing cut off. First photo is the main image. Without photos the illustration is shown.</p>
           <div className="grid grid-cols-3 gap-3 md:grid-cols-5">
             {images.map((img, i) => (
               <div key={img.url + i} className="group relative aspect-square overflow-hidden rounded-lg bg-gray-100">
@@ -256,7 +254,12 @@ export function ProductForm({
               />
             </label>
           </div>
-          {uploadError && <p className="mt-2 text-sm text-clay">{uploadError}</p>}
+          {uploadError && <p role="alert" className="mt-2 text-sm text-clay">{uploadError}</p>}
+          {photosChanged && !uploading && (
+            <p role="status" className="mt-3 rounded-lg bg-turmeric/20 px-3 py-2 text-sm font-medium">
+              Photo changes are not in the store yet. Press “{initial?.id ? "Save changes" : "Create product"}”.
+            </p>
+          )}
         </Card>
       </div>
 

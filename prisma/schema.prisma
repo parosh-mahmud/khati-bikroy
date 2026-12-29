@@ -16,6 +16,7 @@ model Category {
   nameEn    String
   nameBn    String
   taglineBn String?
+  imageUrl  String? // uploaded picture; the illustration is shown without one
   art       String     @default("jar") // fallback illustration key
   sortOrder Int        @default(0)
   isActive  Boolean    @default(true)
@@ -37,7 +38,8 @@ model Product {
   nameBn        String
   summaryBn     String?
   descriptionBn String?
-  origin        String? // e.g. "রাজশাহী"
+  origin        String? // no longer shown or edited; kept so old values aren't lost
+  brand         String?
   art           String           @default("jar") // fallback illustration key
   artColor      String           @default("#C4532E")
   isFeatured    Boolean          @default(false) // best seller

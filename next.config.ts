@@ -7,6 +7,9 @@ const nextConfig: NextConfig = {
   // 90 keeps the writing on homepage banners sharp
   images: { qualities: [75, 90] },
   cacheComponents: true,
+  // Each server copy would keep its own catalogue in memory and miss changes saved
+  // through another copy, so a new photo could show late. Finished pages stay cached.
+  cacheMaxMemorySize: 0,
   partialPrefetching: true,
   turbopack: {
     rules: {

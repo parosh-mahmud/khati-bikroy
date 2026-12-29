@@ -1,5 +1,6 @@
 import { CartHydrator, CartToast } from "@/components/shop/CartUI";
 import { Footer } from "@/components/shop/Footer";
+import { FreshOnReturn } from "@/components/shop/FreshOnReturn";
 import { Header } from "@/components/shop/Header";
 
 export default function ShopLayout({ children }: LayoutProps<"/">) {
@@ -10,6 +11,7 @@ export default function ShopLayout({ children }: LayoutProps<"/">) {
       <Footer />
       <CartHydrator />
       <CartToast />
+      <FreshOnReturn />
     </>
   );
 }

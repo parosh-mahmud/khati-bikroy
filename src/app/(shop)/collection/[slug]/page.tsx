@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
@@ -58,7 +59,13 @@ async function CollectionContent({ params }: { params: PageProps<"/collection/[s
             {category.taglineBn && <p className="mt-4 max-w-lg text-lg text-ink-soft">{category.taglineBn}</p>}
             <p className="mt-2 text-sm text-ink-soft">{bn(products.length)}টি পণ্য</p>
           </div>
-          <ProductArt art={category.art} backdrop={false} className="hidden h-48 w-48 shrink-0 md:block" />
+          {category.imageUrl ? (
+            <span className="relative h-28 w-28 shrink-0 overflow-hidden rounded-full ring-4 ring-white md:h-48 md:w-48">
+              <Image src={category.imageUrl} alt={category.nameBn} fill loading="eager" sizes="(min-width: 768px) 192px, 112px" className="object-cover" />
+            </span>
+          ) : (
+            <ProductArt art={category.art} backdrop={false} className="hidden h-48 w-48 shrink-0 md:block" />
+          )}
         </Container>
       </section>
       <Container className="py-10">

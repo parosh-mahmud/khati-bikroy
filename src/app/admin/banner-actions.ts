@@ -6,6 +6,7 @@ import type { ActionState } from "@/app/admin/actions";
 import { requireAdmin } from "@/lib/auth";
 import { BANNER_SLOTS } from "@/lib/banners";
 import { db } from "@/lib/db";
+import { removeUnusedUpload, uploadExists, uploadName } from "@/lib/uploads";
 
 const bannerSchema = z.object({
   id: z.string().optional(),
@@ -21,19 +22,6 @@ const bannerSchema = z.object({
 
 export type BannerInput = z.input<typeof bannerSchema>;
 
-const UPLOAD = /^\/uploads\/([\w-]+\.(?:jpg|png|webp|avif))$/;
-
-/** Drops an uploaded picture once no banner or product shows it. */
-async function removeUnusedUpload(url: string) {
-  const name = UPLOAD.exec(url)?.[1];
-  if (!name) return;
-  const [banners, photos] = await Promise.all([
-    db.banner.count({ where: { imageUrl: url } }),
-    db.productImage.count({ where: { url } }),
-  ]);
-  if (banners + photos === 0) await db.uploadedImage.deleteMany({ where: { name } });
-}
-
 /** Any admin may add and change banners. */
 export async function saveBanner(_prev: ActionState, input: BannerInput): Promise<ActionState> {
   await requireAdmin();
@@ -42,9 +30,8 @@ export async function saveBanner(_prev: ActionState, input: BannerInput): Promis
   const { id, ...rest } = parsed.data;
   const data = { ...rest, href: rest.href || null };
 
-  const name = UPLOAD.exec(data.imageUrl)?.[1];
-  const exists = name
-    ? await db.uploadedImage.count({ where: { name } })
+  const exists = uploadName(data.imageUrl)
+    ? await uploadExists(data.imageUrl)
     : await db.productImage.count({ where: { url: data.imageUrl } });
   if (!exists) return { error: "That picture is no longer available. Choose it again." };
 

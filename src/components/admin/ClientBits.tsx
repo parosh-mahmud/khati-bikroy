@@ -1,9 +1,10 @@
 "use client";
 
-import { useActionState } from "react";
-import { deleteCategory, login, saveCategory, updateOrderPayment, updateOrderStatus } from "@/app/admin/actions";
-import { ART_KEYS } from "@/components/art/ProductArt";
+import { useActionState, useState } from "react";
+import { type ActionState, deleteCategory, login, saveCategory, updateOrderPayment, updateOrderStatus } from "@/app/admin/actions";
+import { ART_KEYS, ProductArt } from "@/components/art/ProductArt";
 import { ORDER_STATUSES, PAYMENT_METHODS, paymentMethodLabel, statusLabel } from "@/lib/site";
+import { uploadSquarePhoto } from "@/lib/square-photo";
 import { btnGhost, btnPrimary, inputCls } from "./AdminUI";
 
 export function LoginForm({ next }: { next: string }) {
@@ -93,6 +94,7 @@ type Cat = {
   slug: string;
   parentId: string | null;
   taglineBn: string | null;
+  imageUrl: string | null;
   art: string;
   sortOrder: number;
   isActive: boolean;
@@ -111,13 +113,72 @@ export function CategoryForm({
   /** preselected parent for a new subcategory */
   parentId?: string | null;
 }) {
-  const [state, action, pending] = useActionState(saveCategory, undefined);
+  const [imageUrl, setImageUrl] = useState(category?.imageUrl ?? "");
+  const [uploading, setUploading] = useState(false);
+  const [uploadError, setUploadError] = useState("");
+  const [state, action, pending] = useActionState(async (prev: ActionState, formData: FormData) => {
+    const result = await saveCategory(prev, formData);
+    if (result?.ok && !category?.id) setImageUrl(""); // ready for the next new category
+    return result;
+  }, undefined);
+
+  async function upload(file: File | undefined) {
+    if (!file) return;
+    setUploading(true);
+    setUploadError("");
+    try {
+      setImageUrl(await uploadSquarePhoto(file, "cover")); // shown in a circle, so fill it
+    } catch (err) {
+      setUploadError(err instanceof Error ? err.message : "Upload failed");
+    }
+    setUploading(false);
+  }
+
   const [delState, delAction, delPending] = useActionState(deleteCategory, undefined);
   const c = category;
   return (
     <div className="rounded-xl border border-gray-200 bg-white p-4">
       <form action={action} className="grid gap-3 md:grid-cols-12 md:items-end">
         {c?.id && <input type="hidden" name="id" value={c.id} />}
+        <input type="hidden" name="imageUrl" value={imageUrl} />
+        <div className="flex flex-wrap items-center gap-3 text-xs md:col-span-12">
+          <span className="grid h-16 w-16 shrink-0 place-items-center overflow-hidden rounded-full bg-cream ring-1 ring-black/10">
+            {imageUrl ? (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img src={imageUrl} alt="" className="h-full w-full object-cover" />
+            ) : (
+              <ProductArt art={c?.art ?? "jar"} backdrop={false} className="h-[80%] w-[80%]" />
+            )}
+          </span>
+          <label className={`${btnGhost} cursor-pointer focus-within:ring-2 focus-within:ring-paddy/40`}>
+            {uploading ? "Uploading..." : imageUrl ? "Change picture" : "Add picture"}
+            <input
+              type="file"
+              accept="image/jpeg,image/png,image/webp,image/avif"
+              className="sr-only"
+              disabled={uploading}
+              onChange={(e) => {
+                const file = e.target.files?.[0];
+                e.target.value = ""; // allow picking the same file again
+                void upload(file);
+              }}
+            />
+          </label>
+          {imageUrl && (
+            <button type="button" className={`${btnGhost} text-clay`} onClick={() => setImageUrl("")}>
+              Remove picture
+            </button>
+          )}
+          <span role="status">
+            {uploadError ? (
+              <span className="text-clay">{uploadError}</span>
+            ) : imageUrl !== (c?.imageUrl ?? "") ? (
+              <span className="font-medium">Picture not saved yet. Press “{c?.id ? "Save" : parentId ? "Add subcategory" : "Add category"}”.</span>
+            ) : (
+              !imageUrl && <span className="text-gray-500">Without a picture, the drawing is shown.</span>
+            )}
+          </span>
+        </div>
         <label className="text-xs md:col-span-2">
           <span className="mb-1 block font-medium">Name (বাংলা)</span>
           <input name="nameBn" defaultValue={c?.nameBn} required className={inputCls} />
@@ -164,7 +225,7 @@ export function CategoryForm({
           </label>
         )}
         <div className="flex gap-2 md:col-span-12">
-          <button disabled={pending} className={btnPrimary}>
+          <button disabled={pending || uploading} className={btnPrimary}>
             {pending ? "Saving..." : c?.id ? "Save" : parentId ? "Add subcategory" : "Add category"}
           </button>
           {state?.ok && <span className="self-center text-sm text-paddy">Saved ✓</span>}

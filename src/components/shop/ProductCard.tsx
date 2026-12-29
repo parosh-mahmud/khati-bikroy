@@ -1,15 +1,14 @@
 import Link from "next/link";
 import type { ProductWithRelations } from "@/lib/data";
-import { discountPercent, taka } from "@/lib/format";
 import { FREE_DELIVERY } from "@/lib/site";
 import { AddToCartButton } from "./AddToCartButton";
 import { OrderNowButton } from "./OrderNowButton";
+import { Price, SaveBadge } from "./Price";
 import { ProductImage } from "./ProductImage";
 
 export function ProductCard({ product }: { product: ProductWithRelations }) {
   const v = product.variants[0];
   if (!v) return null;
-  const off = discountPercent(v.price, v.comparePrice);
   const image = product.images[0]?.url ?? null;
   const soldOut = product.variants.every((x) => x.stock <= 0);
 
@@ -22,14 +21,10 @@ export function ProductCard({ product }: { product: ProductWithRelations }) {
         <div className="absolute inset-0 transition duration-500 group-hover:scale-105">
           <ProductImage whole image={image} alt={product.nameBn} art={product.art} artColor={product.artColor} />
         </div>
-        {off > 0 && (
-          <span className="absolute left-3 top-3 rounded-full bg-clay px-2.5 py-1 text-xs font-semibold text-white">
-            -{off}%
-          </span>
-        )}
-        {product.origin && (
-          <span className="absolute bottom-3 left-3 rounded-full bg-cream/90 px-2.5 py-1 text-[11px] font-medium text-paddy backdrop-blur">
-            উৎস: {product.origin}
+        <SaveBadge price={v.price} comparePrice={v.comparePrice} />
+        {product.brand && (
+          <span className="absolute bottom-3 left-3 max-w-[calc(100%-1.5rem)] truncate rounded-full bg-cream/90 px-2.5 py-1 text-[11px] font-medium text-paddy backdrop-blur">
+            {product.brand}
           </span>
         )}
       </Link>
@@ -39,18 +34,10 @@ export function ProductCard({ product }: { product: ProductWithRelations }) {
           {product.nameBn}
           {product.nameEn && <span className="font-latin text-[13px] font-medium uppercase tracking-wide text-ink-soft"> | {product.nameEn}</span>}
         </Link>
-        <div className="mt-1.5 flex flex-wrap items-center gap-2">
-          <span className="text-lg font-bold text-clay">{taka(v.price)}</span>
-          {v.comparePrice && v.comparePrice > v.price && (
-            <>
-              <span className="text-sm text-ink-soft line-through">{taka(v.comparePrice)}</span>
-              <span className="rounded-full bg-turmeric/30 px-2 py-0.5 text-[11px] font-semibold">
-                সাশ্রয় {taka(v.comparePrice - v.price)}
-              </span>
-            </>
-          )}
+        <div className="mt-1.5">
+          <Price price={v.price} comparePrice={v.comparePrice} />
         </div>
-        <p className="mt-0.5 text-xs text-ink-soft">{v.label}{product.variants.length > 1 ? " থেকে" : ""}{FREE_DELIVERY && <span className="font-semibold text-paddy"> · ফ্রি ডেলিভারি</span>}</p>
+        <p className="mt-1 text-xs text-ink-soft">{v.label}{product.variants.length > 1 ? " থেকে" : ""}{FREE_DELIVERY && <span className="font-semibold text-paddy"> · ফ্রি ডেলিভারি</span>}</p>
         <div className="mt-auto grid gap-2 pt-3 sm:grid-cols-2">
           <AddToCartButton
             variant="outline"

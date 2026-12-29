@@ -12,6 +12,7 @@ import { createOrder, manualOrderSchema, OrderError, type OrderInput } from "@/l
 import { OPEN_STATUSES } from "@/lib/order-summary";
 import { descriptionToHtml } from "@/lib/rich-text";
 import { ORDER_STATUSES, PAYMENT_METHODS } from "@/lib/site";
+import { removeUnusedUpload, uploadExists } from "@/lib/uploads";
 
 export type ActionState = { error?: string; ok?: boolean } | undefined;
 
@@ -93,7 +94,7 @@ const productSchema = z.object({
   categoryId: z.string().min(1, "ক্যাটাগরি বাছুন"),
   summaryBn: z.string().trim().optional(),
   descriptionBn: z.string().max(50_000, "Description is too long").optional(),
-  origin: z.string().trim().optional(),
+  brand: z.string().trim().max(60, "Brand is too long").optional(),
   art: z.string().default("jar"),
   artColor: z.string().regex(/^#[0-9a-fA-F]{6}$/).default("#C4532E"),
   isFeatured: z.boolean(),
@@ -130,7 +131,7 @@ export async function saveProduct(_prev: ActionState, formData: FormData): Promi
     ...data,
     summaryBn: data.summaryBn || null,
     descriptionBn: descriptionToHtml(data.descriptionBn) || null,
-    origin: data.origin || null,
+    brand: data.brand || null,
   };
 
   const slugTaken = await db.product.findFirst({ where: { slug: clean.slug, NOT: id ? { id } : undefined } });
@@ -192,6 +193,7 @@ const categorySchema = z.object({
   slug: z.string().trim().toLowerCase().regex(/^[a-z0-9]+(-[a-z0-9]+)*$/),
   parentId: z.string().optional(),
   taglineBn: z.string().trim().optional(),
+  imageUrl: z.string().optional(),
   art: z.string().default("jar"),
   sortOrder: z.coerce.number().int().default(0),
   isActive: z.boolean(),
@@ -207,6 +209,7 @@ export async function saveCategory(_prev: ActionState, formData: FormData): Prom
     slug: formData.get("slug"),
     parentId: formData.get("parentId") || undefined,
     taglineBn: formData.get("taglineBn") || undefined,
+    imageUrl: formData.get("imageUrl") || undefined,
     art: formData.get("art") || "jar",
     sortOrder: formData.get("sortOrder") || 0,
     isActive: formData.get("isActive") === "on",
@@ -225,9 +228,17 @@ export async function saveCategory(_prev: ActionState, formData: FormData): Prom
     if (children > 0) return { error: `এর নিজের ${children}টি সাবক্যাটাগরি আছে — আগে সেগুলো সরান` };
   }
 
-  const row = { ...data, parentId: data.parentId ?? null, taglineBn: data.taglineBn ?? null };
-  if (id) await db.category.update({ where: { id }, data: row });
-  else await db.category.create({ data: row });
+  if (data.imageUrl && !(await uploadExists(data.imageUrl))) return { error: "That picture is no longer available. Upload it again." };
+
+  const row = { ...data, parentId: data.parentId ?? null, taglineBn: data.taglineBn ?? null, imageUrl: data.imageUrl ?? null };
+  if (id) {
+    const old = await db.category.findUnique({ where: { id }, select: { imageUrl: true } });
+    if (!old) return { error: "This category was already deleted. Reload the page." };
+    await db.category.update({ where: { id }, data: row });
+    if (old.imageUrl && old.imageUrl !== row.imageUrl) await removeUnusedUpload(old.imageUrl);
+  } else {
+    await db.category.create({ data: row });
+  }
 
   updateTag("catalog");
   return { ok: true };
@@ -240,7 +251,8 @@ export async function deleteCategory(_prev: ActionState, formData: FormData): Pr
   if (count > 0) return { error: `এই ক্যাটাগরিতে ${count}টি পণ্য আছে — আগে সেগুলো সরান` };
   const children = await db.category.count({ where: { parentId: id } });
   if (children > 0) return { error: `এর ${children}টি সাবক্যাটাগরি আছে — আগে সেগুলো সরান` };
-  await db.category.delete({ where: { id } });
+  const { imageUrl } = await db.category.delete({ where: { id } });
+  if (imageUrl) await removeUnusedUpload(imageUrl);
   updateTag("catalog");
   return { ok: true };
 }

@@ -24,6 +24,7 @@ export default async function AdminCategoriesPage() {
         slug: c.slug,
         parentId: c.parentId,
         taglineBn: c.taglineBn,
+        imageUrl: c.imageUrl,
         art: c.art,
         sortOrder: c.sortOrder,
         isActive: c.isActive,
