@@ -32,7 +32,7 @@ export function MobileMenu({ categories }: { categories: NavCat[] }) {
       <button
         type="button"
         onClick={() => setOpen(true)}
-        className="grid h-10 w-10 place-items-center rounded-full hover:bg-sand lg:hidden"
+        className="-ml-2 grid h-11 w-11 place-items-center rounded-full hover:bg-sand lg:hidden"
         aria-label="মেনু"
       >
         <Icon name="menu" />
@@ -50,7 +50,7 @@ export function MobileMenu({ categories }: { categories: NavCat[] }) {
           >
             <div className="mb-6 flex items-center justify-between">
               <Logo />
-              <button onClick={() => setOpen(false)} className="grid h-10 w-10 place-items-center" aria-label="বন্ধ করুন">
+              <button onClick={() => setOpen(false)} className="grid h-11 w-11 place-items-center" aria-label="বন্ধ করুন">
                 <Icon name="close" />
               </button>
             </div>
@@ -66,7 +66,7 @@ export function MobileMenu({ categories }: { categories: NavCat[] }) {
                     <ul className="flex flex-wrap gap-2 pb-3">
                       {c.children.map((s) => (
                         <li key={s.id}>
-                          <Link href={`/collection/${s.slug}`} className="block rounded-full border border-sand-dark bg-white px-3 py-1.5 text-sm">
+                          <Link href={`/collection/${s.slug}`} className="block rounded-full border border-sand-dark bg-white px-4 py-2 text-sm">
                             {s.nameBn}
                           </Link>
                         </li>
@@ -76,11 +76,11 @@ export function MobileMenu({ categories }: { categories: NavCat[] }) {
                 </li>
               ))}
             </ul>
-            <div className="mt-6 space-y-2 text-sm">
-              <Link href="/products" className="block py-1">সব পণ্য</Link>
-              <Link href="/track-order" className="block py-1">অর্ডার ট্র্যাক করুন</Link>
-              <Link href="/about-us" className="block py-1">আমাদের সম্পর্কে</Link>
-              <Link href="/contact-us" className="block py-1">যোগাযোগ</Link>
+            <div className="my-5">
+              <Link href="/products" className="block py-2 text-base">সব পণ্য</Link>
+              <Link href="/track-order" className="block py-2 text-base">অর্ডার ট্র্যাক করুন</Link>
+              <Link href="/about-us" className="block py-2 text-base">আমাদের সম্পর্কে</Link>
+              <Link href="/contact-us" className="block py-2 text-base">যোগাযোগ</Link>
             </div>
             <a href={`tel:${site.phone}`} className="mt-auto flex items-center gap-2 rounded-xl bg-paddy px-4 py-3 text-cream">
               <Icon name="phone" /> {site.phone}

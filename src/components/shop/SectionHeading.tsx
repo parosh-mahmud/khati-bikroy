@@ -11,8 +11,8 @@ type Props = {
 /** "BEST SELLERS - <marked Bangla>" with a "সব দেখুন" link on the right. */
 export function SectionHeading({ en, bn, href, linkLabel = "সব দেখুন", style = "marker" }: Props) {
   return (
-    <div className="mb-8 flex items-end justify-between gap-4">
-      <h2 className="text-3xl font-bold leading-tight md:text-4xl">
+    <div className="mb-6 flex md:mb-8 items-end justify-between gap-4">
+      <h2 className="text-2xl font-bold leading-tight md:text-4xl">
         {en && <span className="font-latin tracking-tight">{en} – </span>}
         <span className={`font-display font-normal ${style}`}>{bn}</span>
       </h2>

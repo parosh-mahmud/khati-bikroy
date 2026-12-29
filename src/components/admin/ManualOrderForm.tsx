@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useActionState, useRef, useState } from "react";
+import { startTransition, useActionState, useRef, useState } from "react";
 import { createManualOrder, type ManualOrderPayload } from "@/app/admin/actions";
 import { lookupCustomer } from "@/app/admin/customer-actions";
 import type { CustomerRow } from "@/lib/customers";
@@ -114,7 +114,15 @@ export function ManualOrderForm({ options, initialCustomer }: { options: Option[
   };
 
   return (
-    <form action={action} className="grid gap-6 lg:grid-cols-[1fr_320px]">
+    <form
+      // not action={action}: React then resets the form after a failed save, and the dropdowns show the wrong choice
+      onSubmit={(e) => {
+        e.preventDefault();
+        const data = new FormData(e.currentTarget);
+        startTransition(() => action(data));
+      }}
+      className="grid gap-6 lg:grid-cols-[1fr_320px]"
+    >
       <input type="hidden" name="payload" value={JSON.stringify(payload)} />
 
       <div className="space-y-6">

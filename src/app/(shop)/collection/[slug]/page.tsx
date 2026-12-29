@@ -50,13 +50,13 @@ async function CollectionContent({ params }: { params: PageProps<"/collection/[s
     <>
       <section className="relative overflow-hidden bg-sand">
         <VillageScene className="absolute inset-x-0 bottom-0 h-full w-full opacity-40" tone="pale" />
-        <Container className="relative flex items-center justify-between gap-6 py-12 md:py-16">
+        <Container className="relative flex items-center justify-between gap-4 py-8 md:gap-6 md:py-16">
           <div>
             <p className="font-latin text-[11px] uppercase tracking-[0.3em] text-ink-soft">Collection · {category.parent && `${category.parent.nameEn} · `}{category.nameEn}</p>
-            <h1 className="mt-2 text-5xl font-bold md:text-6xl">
+            <h1 className="mt-2 text-4xl font-bold md:text-6xl">
               <span className="marker font-display font-normal">{category.nameBn}</span>
             </h1>
-            {category.taglineBn && <p className="mt-4 max-w-lg text-lg text-ink-soft">{category.taglineBn}</p>}
+            {category.taglineBn && <p className="mt-3 max-w-lg text-ink-soft md:mt-4 md:text-lg">{category.taglineBn}</p>}
             <p className="mt-2 text-sm text-ink-soft">{bn(products.length)}টি পণ্য</p>
           </div>
           {category.imageUrl ? (
@@ -68,9 +68,9 @@ async function CollectionContent({ params }: { params: PageProps<"/collection/[s
           )}
         </Container>
       </section>
-      <Container className="py-10">
+      <Container className="py-6 md:py-10">
         {chips.length > 0 && (
-          <nav className="scrollbar-none -mx-4 mb-8 flex gap-2 overflow-x-auto px-4 pb-2" aria-label="সাবক্যাটাগরি">
+          <nav className="scrollbar-none -mx-4 mb-5 flex md:mb-8 gap-2 overflow-x-auto px-4 pb-2" aria-label="সাবক্যাটাগরি">
             {chips.map((c) => (
               <Link
                 key={c.id}

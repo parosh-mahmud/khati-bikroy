@@ -24,7 +24,7 @@ export default async function AdminsPage() {
         </p>
       </Card>
       <Card className="overflow-x-auto p-0">
-        <table className="w-full text-sm">
+        <table className="stack-table w-full text-sm">
           <thead className="bg-gray-50 text-left text-xs uppercase tracking-wide text-gray-500">
             <tr>
               <th className="px-4 py-3">Admin</th>

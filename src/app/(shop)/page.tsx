@@ -29,14 +29,14 @@ function EditorialBanner({
   flip?: boolean;
 }) {
   return (
-    <section className="relative my-16 overflow-hidden bg-gradient-to-br from-[#143820] via-[#245a33] to-[#5a8f45] text-cream">
+    <section className="relative my-6 overflow-hidden md:my-16 bg-gradient-to-br from-[#143820] via-[#245a33] to-[#5a8f45] text-cream">
       <VillageScene className="absolute inset-x-0 bottom-0 h-full w-full opacity-30" tone="pale" />
-      <Container className={`relative flex flex-col items-center gap-6 py-14 md:flex-row md:py-20 ${flip ? "md:flex-row-reverse" : ""}`}>
-        <ProductArt art={art} color={color} backdrop={false} className="h-56 w-56 shrink-0 drop-shadow-2xl md:h-72 md:w-72" />
+      <Container className={`relative flex flex-col items-center gap-4 py-10 md:flex-row md:gap-6 md:py-20 ${flip ? "md:flex-row-reverse" : ""}`}>
+        <ProductArt art={art} color={color} backdrop={false} className="h-40 w-40 shrink-0 drop-shadow-2xl md:h-72 md:w-72" />
         <div className={`max-w-xl text-center ${flip ? "md:text-left" : "md:text-left"}`}>
           <p className="font-latin text-sm font-semibold tracking-[0.3em] text-turmeric">{en}</p>
-          <h2 className="mt-5 font-display text-5xl md:text-6xl">{bn}</h2>
-          <p className="mt-4 text-lg opacity-90">{text}</p>
+          <h2 className="mt-3 font-display text-4xl md:mt-5 md:text-6xl">{bn}</h2>
+          <p className="mt-3 opacity-90 md:mt-4 md:text-lg">{text}</p>
           <Link href={href} className="mt-6 inline-flex items-center gap-2 rounded-full bg-cream px-6 py-3 font-semibold text-ink hover:bg-turmeric">
             এখনই কিনুন <Icon name="arrow" className="h-4 w-4" />
           </Link>
@@ -91,14 +91,14 @@ export default async function HomePage() {
       </section>
 
       {/* Categories */}
-      <section className="py-10">
+      <section className="py-7 md:py-10">
         <Container>
-          <h2 className="mb-8 text-center text-3xl font-bold md:text-4xl">
+          <h2 className="mb-6 text-center text-2xl font-bold md:mb-8 md:text-4xl">
             আমাদের <span className="circled font-display font-normal">ক্যাটাগরি</span>
           </h2>
-          <div className="flex flex-wrap justify-center gap-x-4 gap-y-6 md:gap-10">
+          <div className="flex flex-wrap justify-center gap-x-4 gap-y-5 md:gap-10">
             {categories.map((c) => (
-              <Link key={c.id} href={`/collection/${c.slug}`} className="group flex w-32 flex-col items-center text-center md:w-40">
+              <Link key={c.id} href={`/collection/${c.slug}`} className="group flex w-[calc((100%-2rem)/3)] flex-col items-center text-center sm:w-32 md:w-40">
                 <span className="relative grid aspect-square w-full place-items-center overflow-hidden rounded-full bg-sand ring-2 ring-transparent transition group-hover:ring-turmeric">
                   {c.imageUrl ? (
                     <Image src={c.imageUrl} alt="" fill sizes="(min-width: 768px) 160px, 128px" className="object-cover transition group-hover:scale-110" />
@@ -115,7 +115,7 @@ export default async function HomePage() {
       </section>
 
       {/* The whole range: small enough to show at once */}
-      <section className="py-10 md:py-14">
+      <section className="py-6 md:py-14">
         <Container>
           <SectionHeading en="OUR PRODUCTS" bn="আমাদের পণ্য" href="/products" />
           <ProductGrid products={products.slice(0, 12)} columns={3} />
@@ -142,16 +142,16 @@ export default async function HomePage() {
       />
 
       {/* Why us */}
-      <section className="py-12">
+      <section className="py-6 md:py-12">
         <Container>
-          <div className="grain rounded-[2rem] bg-paddy px-6 py-12 text-cream md:px-12">
-            <h2 className="text-center text-3xl font-bold md:text-4xl">
+          <div className="grain rounded-3xl bg-paddy px-4 py-8 text-cream md:rounded-[2rem] md:px-12 md:py-12">
+            <h2 className="text-center text-2xl font-bold md:text-4xl">
               কেন <span className="font-display font-normal text-turmeric">খাঁটি বিক্রয়?</span>
             </h2>
             <p className="mx-auto mt-3 max-w-2xl text-center opacity-80">
               আমরা মধ্যস্বত্বভোগী নই — উৎপাদক আর আপনার মাঝে একটি বিশ্বস্ত সেতু।
             </p>
-            <div className="mt-10 rounded-2xl bg-cream p-6 text-ink">
+            <div className="mt-6 rounded-2xl bg-cream p-4 text-ink md:mt-10 md:p-6">
               <TrustBadges />
             </div>
           </div>

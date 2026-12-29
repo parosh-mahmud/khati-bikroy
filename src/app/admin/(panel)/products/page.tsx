@@ -31,7 +31,7 @@ export default async function AdminProductsPage() {
         <Link href="/admin/products/new" className={btnPrimary}>+ New product</Link>
       </PageTitle>
       <Card className="overflow-x-auto p-0">
-        <table className="w-full text-sm">
+        <table className="stack-table w-full text-sm">
           <thead className="bg-gray-50 text-left text-xs uppercase tracking-wide text-gray-500">
             <tr>
               <th className="px-4 py-3">Product</th>
@@ -61,25 +61,25 @@ export default async function AdminProductsPage() {
                     </div>
                   </div>
                 </td>
-                <td className="px-4 py-3">{p.categoryName}</td>
-                <td className="px-4 py-3 text-xs">
+                <td data-label="Category" className="px-4 py-3">{p.categoryName}</td>
+                <td data-label="Prices" className="px-4 py-3 text-xs">
                   {p.variants.map((v) => (
                     <div key={v.id}><span className="font-sans">{v.label}</span>: ৳{v.price}</div>
                   ))}
                 </td>
-                <td className="px-4 py-3 text-xs">
+                <td data-label="Stock" className="px-4 py-3 text-xs">
                   {p.variants.map((v) => (
                     <div key={v.id} className={v.stock < 10 ? "font-semibold text-red-600" : ""}>{v.stock}</div>
                   ))}
                 </td>
-                <td className="px-4 py-3">
+                <td data-label="Status" className="px-4 py-3">
                   <span className={`rounded-full px-2 py-0.5 text-xs ${p.isActive ? "bg-emerald-100 text-emerald-800" : "bg-gray-200 text-gray-600"}`}>
                     {p.isActive ? "Active" : "Hidden"}
                   </span>
-                  {p.isFeatured && <span className="ml-1 rounded-full bg-amber-100 px-2 py-0.5 text-xs text-amber-800">Best seller</span>}
+                  {p.isFeatured && <span className="rounded-full md:ml-1 bg-amber-100 px-2 py-0.5 text-xs text-amber-800">Best seller</span>}
                 </td>
                 <td className="px-4 py-3">
-                  <div className="flex justify-end gap-3">
+                  <div className="flex gap-3 max-md:gap-6 max-md:[&_a]:py-2 max-md:[&_button]:py-2 md:justify-end">
                     <Link href={`/admin/products/${p.id}`} className="text-paddy">Edit</Link>
                     <Link href={`/product/${p.slug}`} target="_blank" className="text-gray-500">View</Link>
                     <form action={deleteProduct}>

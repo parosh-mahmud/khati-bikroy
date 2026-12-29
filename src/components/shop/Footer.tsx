@@ -50,28 +50,28 @@ async function Copyright() {
 
 export function Footer() {
   return (
-    <footer className="relative mt-16 overflow-hidden bg-sand font-semibold">
+    <footer className="relative mt-10 overflow-hidden md:mt-16 bg-sand font-semibold">
       <VillageScene className="pointer-events-none absolute inset-x-0 bottom-0 h-56 w-full opacity-40 md:h-72" tone="pale" />
       <Container className="relative">
-        <div className="border-b border-sand-dark py-10">
+        <div className="border-b border-sand-dark py-7 md:py-10">
           <TrustBadges />
         </div>
 
-        <div className="grid gap-10 py-12 md:grid-cols-2 lg:grid-cols-5">
-          <div className="lg:col-span-2">
+        <div className="grid grid-cols-2 gap-x-6 gap-y-8 py-8 md:gap-10 md:py-12 lg:grid-cols-5">
+          <div className="col-span-2">
             <Logo />
             <p className="mt-4 max-w-sm text-sm leading-relaxed text-ink">
               {site.taglineBn}। গ্রামের জেলে, খামারি আর কৃষকদের কাছ থেকে সরাসরি সংগ্রহ করে আমরা পৌঁছে দিই আপনার ঘরে — ন্যায্য দামে, ভেজাল ছাড়া।
             </p>
             <div className="mt-5 flex flex-wrap gap-3 text-sm">
-              <a href={`tel:${site.phone}`} className="flex items-center gap-2 rounded-full bg-cream px-4 py-2">
+              <a href={`tel:${site.phone}`} className="flex items-center gap-2 rounded-full bg-cream px-4 py-2.5">
                 <Icon name="phone" className="h-4 w-4" /> {site.phone}
               </a>
               <a
                 href={`https://wa.me/${site.whatsapp}`}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="flex items-center gap-2 rounded-full bg-whatsapp px-4 py-2 text-white"
+                className="flex items-center gap-2 rounded-full bg-whatsapp px-4 py-2.5 text-white"
               >
                 <WhatsAppIcon className="h-4 w-4" /> হোয়াটসঅ্যাপ
               </a>
@@ -84,11 +84,11 @@ export function Footer() {
 
           {columns.map((col) => (
             <div key={col.title}>
-              <h3 className="mb-4 text-lg font-bold text-paddy">{col.title}</h3>
-              <ul className="space-y-2 text-sm text-ink">
+              <h3 className="mb-2 text-lg font-bold text-paddy md:mb-3">{col.title}</h3>
+              <ul className="text-sm text-ink">
                 {col.links.map(([label, href]) => (
                   <li key={href}>
-                    <Link href={href} className="hover:text-paddy">
+                    <Link href={href} className="inline-block py-1.5 hover:text-paddy">
                       {label}
                     </Link>
                   </li>

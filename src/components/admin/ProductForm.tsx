@@ -1,17 +1,16 @@
 "use client";
 
 import Link from "next/link";
-import { useActionState, useState } from "react";
+import { startTransition, useActionState, useState } from "react";
 import { saveProduct, type ProductPayload } from "@/app/admin/actions";
-import { formatSize, parseSize } from "@/lib/order-summary";
 import { ART_KEYS, ProductArt } from "@/components/art/ProductArt";
 import { slugify } from "@/lib/format";
-import { nextSize } from "@/lib/next-size";
+import { readSize, sizeLabel } from "@/lib/size-units";
 import { PHOTO_SIDE, uploadSquarePhoto } from "@/lib/square-photo";
 import { btnGhost, btnPrimary, Card, inputCls } from "./AdminUI";
 import { RichTextEditor } from "./RichTextEditor";
+import { emptySize, SizeEditor, type SizeRow } from "./SizeEditor";
 
-type Variant = { id?: string; label: string; price: string; comparePrice: string; stock: string };
 type Img = { url: string; alt: string };
 
 export type ProductFormValue = {
@@ -55,14 +54,16 @@ export function ProductForm({
     sortOrder: String(initial?.sortOrder ?? 0),
   });
   const [slugTouched, setSlugTouched] = useState(Boolean(initial?.slug));
-  const [variants, setVariants] = useState<Variant[]>(
-    initial?.variants.map((v) => ({
-      id: v.id,
-      label: v.label,
-      price: String(v.price),
-      comparePrice: v.comparePrice ? String(v.comparePrice) : "",
-      stock: String(v.stock),
-    })) ?? [{ label: "১ কেজি", price: "", comparePrice: "", stock: "100" }],
+  const [sizes, setSizes] = useState<SizeRow[]>(
+    () =>
+      initial?.variants.map((v) => ({
+        ...readSize(v.label),
+        key: v.id ?? v.label,
+        id: v.id,
+        price: String(v.price),
+        comparePrice: v.comparePrice ? String(v.comparePrice) : "",
+        stock: String(v.stock),
+      })) ?? [emptySize()],
   );
   const [images, setImages] = useState<Img[]>(initial?.images.map((i) => ({ url: i.url, alt: i.alt ?? "" })) ?? []);
   const [uploading, setUploading] = useState(false);
@@ -75,9 +76,9 @@ export function ProductForm({
     id: initial?.id,
     ...f,
     sortOrder: Number(f.sortOrder) || 0,
-    variants: variants.map((v) => ({
+    variants: sizes.map((v) => ({
       id: v.id,
-      label: v.label,
+      label: sizeLabel(v),
       price: Number(v.price),
       comparePrice: v.comparePrice ? Number(v.comparePrice) : null,
       stock: Number(v.stock || 0),
@@ -101,7 +102,15 @@ export function ProductForm({
   }
 
   return (
-    <form action={action} className="grid gap-6 lg:grid-cols-[1fr_320px]">
+    <form
+      // not action={action}: React then resets the form after a failed save, and the dropdowns show the wrong choice
+      onSubmit={(e) => {
+        e.preventDefault();
+        const data = new FormData(e.currentTarget);
+        startTransition(() => action(data));
+      }}
+      className="grid gap-6 max-md:pb-20 lg:grid-cols-[1fr_320px]"
+    >
       <input type="hidden" name="payload" value={JSON.stringify(payload)} />
 
       <div className="space-y-6">
@@ -169,55 +178,8 @@ export function ProductForm({
         </Card>
 
         <Card>
-          <h2 className="mb-4 font-semibold">Sizes & prices (৳)</h2>
-          <div className="space-y-3">
-            {variants.map((v, i) => (
-              <div key={v.id ?? `new-${i}`} className="grid grid-cols-2 gap-2 md:grid-cols-[2fr_1fr_1fr_1fr_auto] md:items-end">
-                {(
-                  [
-                    ["label", "Size label", "১ কেজি"],
-                    ["price", "Price", "450"],
-                    ["comparePrice", "Old price", "optional"],
-                    ["stock", "Stock", "100"],
-                  ] as const
-                ).map(([key, label, ph]) => (
-                  <label key={key} className="text-xs">
-                    <span className="mb-1 block font-medium">{label}</span>
-                    <input
-                      className={inputCls}
-                      value={v[key]}
-                      placeholder={ph}
-                      inputMode={key === "label" ? undefined : "numeric"}
-                      onChange={(e) => setVariants((p) => p.map((x, j) => (j === i ? { ...x, [key]: e.target.value } : x)))}
-                    />
-                    {key === "label" && v.label.trim() && (
-                      <span className={`mt-1 block ${parseSize(v.label) ? "text-gray-500" : "text-clay"}`}>
-                        {parseSize(v.label) ? `Buying list counts ${formatSize(v.label, 1)}` : "Start with an amount, like ১ কেজি or ৫০০ গ্রাম, so the buying list can add it up"}
-                      </span>
-                    )}
-                  </label>
-                ))}
-                <button
-                  type="button"
-                  disabled={variants.length === 1}
-                  onClick={() => setVariants((p) => p.filter((_, j) => j !== i))}
-                  className={`${btnGhost} text-clay disabled:opacity-40`}
-                >
-                  Remove
-                </button>
-              </div>
-            ))}
-          </div>
-          <div className="mt-4 flex flex-wrap items-center gap-3">
-            <button
-              type="button"
-              className={btnGhost}
-              onClick={() => setVariants((p) => [...p, { ...nextSize(p), stock: p.at(-1)?.stock || "100" }])}
-            >
-              + Add {nextSize(variants).label || "size"}
-            </button>
-            <p className="text-xs text-gray-500">Adds the next size and works out its price. You can change both.</p>
-          </div>
+          <h2 className="mb-1 font-semibold">Sizes & prices</h2>
+          <SizeEditor rows={sizes} onChange={setSizes} />
         </Card>
 
         <Card>
@@ -291,8 +253,9 @@ export function ProductForm({
           </div>
         </Card>
 
-        {state?.error && <p className="rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700">{state.error}</p>}
-        <div className="flex gap-2">
+        {/* always in reach on phones, where this form is several screens long */}
+        <div className="flex flex-wrap gap-2 max-md:fixed max-md:inset-x-0 max-md:bottom-0 max-md:z-20 max-md:border-t max-md:border-gray-200 max-md:bg-white max-md:px-4 max-md:pb-[calc(0.75rem+env(safe-area-inset-bottom))] max-md:pt-3">
+          {state?.error && <p role="alert" className="w-full rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700">{state.error}</p>}
           <button disabled={pending || uploading} className={`${btnPrimary} flex-1 py-2.5`}>
             {pending ? "Saving..." : initial?.id ? "Save changes" : "Create product"}
           </button>

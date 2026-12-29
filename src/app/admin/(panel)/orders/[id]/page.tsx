@@ -25,7 +25,7 @@ export default async function AdminOrderPage(props: PageProps<"/admin/orders/[id
     <>
       <Link href="/admin/orders" className="text-sm text-gray-500 hover:text-paddy">← Orders</Link>
       <PageTitle title={`Order ${order.orderNo}`}>
-        <div className="flex items-center gap-3">
+        <div className="flex flex-wrap items-center gap-3">
           <StatusBadge status={order.status} />
           <PaymentBadge order={order} />
           <Link href={`/admin/orders/${order.id}/invoice`} className={btnPrimary}>Invoice</Link>
@@ -70,7 +70,7 @@ export default async function AdminOrderPage(props: PageProps<"/admin/orders/[id
               <div><dt className="text-xs text-gray-500">Name</dt><dd className="font-medium">{order.customerId ? <Link href={`/admin/customers/${order.customerId}`} className="text-paddy">{order.customerName}</Link> : order.customerName}</dd></div>
               <div>
                 <dt className="text-xs text-gray-500">Phone</dt>
-                <dd className="flex gap-3 font-medium">
+                <dd className="flex gap-5 font-medium max-md:[&_a]:py-2">
                   <a href={`tel:${order.phone}`} className="text-paddy">{order.phone}</a>
                   <a href={`https://wa.me/${waPhone}`} target="_blank" rel="noopener noreferrer" className="text-green-600">WhatsApp</a>
                 </dd>

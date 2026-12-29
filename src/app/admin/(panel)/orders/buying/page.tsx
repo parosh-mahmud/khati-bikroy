@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { btnGhost, btnPrimary, Card, PageTitle } from "@/components/admin/AdminUI";
+import { btnGhost, btnPrimary, Card, filterField, filterGrid, PageTitle } from "@/components/admin/AdminUI";
 import { PrintButton } from "@/components/admin/ClientBits";
 import { requireAdmin } from "@/lib/auth";
 import { db } from "@/lib/db";
@@ -33,7 +33,6 @@ export default async function BuyingListPage(props: PageProps<"/admin/orders/buy
     { label: "Today", from: today, to: today },
     { label: "Yesterday", from: yesterday, to: yesterday },
   ];
-  const field = "rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm";
   const summary = [
     ["Orders to buy for", String(orders.length - pending)],
     ["Not confirmed yet", String(pending)],
@@ -69,10 +68,10 @@ export default async function BuyingListPage(props: PageProps<"/admin/orders/buy
             </Link>
           );
         })}
-        <form className="flex flex-wrap items-end gap-2">
-          <label className="text-xs text-gray-500">From <input type="date" name="from" defaultValue={from} className={field} /></label>
-          <label className="text-xs text-gray-500">To <input type="date" name="to" defaultValue={to} className={field} /></label>
-          <select name="source" defaultValue={source ?? ""} aria-label="Order source" className={field}>
+        <form className={`max-md:w-full ${filterGrid}`}>
+          <label className="text-xs text-gray-500">From <input type="date" name="from" defaultValue={from} className={filterField} /></label>
+          <label className="text-xs text-gray-500">To <input type="date" name="to" defaultValue={to} className={filterField} /></label>
+          <select name="source" defaultValue={source ?? ""} aria-label="Order source" className={filterField}>
             <option value="">Online + manual</option>
             {ORDER_SOURCES.map((s) => <option key={s} value={s}>{sourceLabel[s]}</option>)}
           </select>
@@ -91,7 +90,7 @@ export default async function BuyingListPage(props: PageProps<"/admin/orders/buy
 
       <Card className="mb-6 overflow-x-auto">
         <h2 className="mb-3 font-semibold">Total to buy</h2>
-        <table className="w-full text-sm">
+        <table className="stack-table w-full text-sm">
           <thead className="bg-gray-50 text-left text-xs uppercase tracking-wide text-gray-500">
             <tr>
               <th className="px-3 py-2">Product</th>
@@ -108,10 +107,10 @@ export default async function BuyingListPage(props: PageProps<"/admin/orders/buy
                   <span className="font-semibold">{p.nameBn}</span>
                   <p className="text-xs text-gray-500">{p.nameEn}</p>
                 </td>
-                <td className="whitespace-nowrap px-3 py-3 text-lg font-bold text-paddy">{formatAmount(p.toBuy) || "—"}</td>
-                <td className="px-3 py-3 text-gray-500">{formatAmount(p.waiting) ? `+ ${formatAmount(p.waiting)}` : "—"}</td>
-                <td className="px-3 py-3 text-xs">{[...p.sizes].map(([label, n]) => `${label} × ${n}`).join(", ")}</td>
-                <td className="px-3 py-3 text-right">{p.orders.size}</td>
+                <td data-label="To buy" className="whitespace-nowrap px-3 py-3 text-lg font-bold text-paddy">{formatAmount(p.toBuy) || "—"}</td>
+                <td data-label="Not confirmed" className="px-3 py-3 text-gray-500">{formatAmount(p.waiting) ? `+ ${formatAmount(p.waiting)}` : "—"}</td>
+                <td data-label="Packs" className="px-3 py-3 text-xs">{[...p.sizes].map(([label, n]) => `${label} × ${n}`).join(", ")}</td>
+                <td data-label="Orders" className="px-3 py-3 text-right">{p.orders.size}</td>
               </tr>
             ))}
             {products.length === 0 && (

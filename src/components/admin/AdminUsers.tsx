@@ -54,7 +54,7 @@ export function AdminRow({ admin, isMe }: { admin: Admin; isMe: boolean }) {
         <p className="font-medium">{admin.name} {isMe && <span className="text-xs text-gray-500">(you)</span>}</p>
         <p className="text-xs text-gray-500">{admin.email}</p>
       </td>
-      <td className="px-4 py-3 text-xs">{admin.lastLoginAt ? formatDate(admin.lastLoginAt) : "Never"}</td>
+      <td data-label="Last login" className="px-4 py-3 text-xs">{admin.lastLoginAt ? formatDate(admin.lastLoginAt) : "Never"}</td>
       <td className="px-4 py-3" colSpan={isMe ? 2 : 1}>
         {isMe ? (
           <p className="text-sm">{roleLabel[admin.role as keyof typeof roleLabel] ?? admin.role} · change your password in My account</p>

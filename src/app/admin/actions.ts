@@ -104,13 +104,14 @@ const productSchema = z.object({
     .array(
       z.object({
         id: z.string().optional(),
-        label: z.string().trim().min(1, "Variant label required"),
-        price: z.coerce.number().int().positive("Price must be > 0"),
+        label: z.string().trim().min(1, "Enter every size, like 250 গ্রাম or 1 লিটার"),
+        price: z.coerce.number().int().positive("Every size needs a price above 0"),
         comparePrice: z.coerce.number().int().positive().nullable().optional(),
         stock: z.coerce.number().int().min(0),
       }),
     )
-    .min(1, "অন্তত একটি সাইজ/দাম দিন"),
+    .min(1, "অন্তত একটি সাইজ/দাম দিন")
+    .refine((list) => new Set(list.map((v) => v.label)).size === list.length, "The same size is added twice"),
   images: z.array(z.object({ url: z.string().min(1), alt: z.string().optional() })),
 });
 

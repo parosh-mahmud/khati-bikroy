@@ -147,7 +147,7 @@ body {
 dialog.photo-viewer::backdrop {
   background: #0b120b;
 }
-html:has(dialog.photo-viewer[open]) {
+html:has(dialog[open]) {
   overflow: hidden;
 }
 
@@ -160,4 +160,52 @@ html:has(dialog.photo-viewer[open]) {
 
 dialog::backdrop {
   background: rgb(12 24 12 / 0.55);
+}
+
+@media screen and (max-width: 767px) {
+  /* iPhones zoom the whole page when a field's text is under 16px */
+  input:not([type="checkbox"], [type="radio"], [type="color"]),
+  select,
+  textarea {
+    font-size: 16px;
+  }
+}
+
+@media screen and (max-width: 1023px) {
+  /* Admin tables: on phones and tablets each row becomes a card, with the column name beside each value */
+  .stack-table,
+  .stack-table tbody,
+  .stack-table tr,
+  .stack-table td {
+    display: block;
+    text-align: left;
+  }
+  .stack-table thead {
+    display: none;
+  }
+  .stack-table tr {
+    padding: 0.875rem 0;
+  }
+  .stack-table tr:first-child {
+    padding-top: 0;
+  }
+  .stack-table td {
+    max-width: none;
+    padding: 0.25rem 0;
+  }
+  .stack-table td[data-label] {
+    display: grid;
+    grid-template-columns: 6.5rem minmax(0, 1fr);
+    justify-items: start;
+  }
+  .stack-table td[data-label]::before {
+    content: attr(data-label);
+    font-size: 0.75rem;
+    line-height: 1.25rem;
+    color: #6b7280;
+  }
+  .stack-table td[data-label] > * {
+    grid-column: 2;
+    margin-block: 0;
+  }
 }

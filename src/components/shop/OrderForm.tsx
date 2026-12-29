@@ -162,7 +162,9 @@ export function OrderForm({ items, onPlaced }: Props) {
           rel="noopener noreferrer"
           className="flex h-12 items-center justify-center gap-2 rounded-xl bg-whatsapp text-sm font-semibold text-white hover:brightness-95"
         >
-          <WhatsAppIcon className="h-4 w-4" /> হোয়াটসঅ্যাপে অর্ডার
+          <WhatsAppIcon className="h-4 w-4 shrink-0" />
+            <span className="sm:hidden">হোয়াটসঅ্যাপ</span>
+            <span className="hidden sm:inline">হোয়াটসঅ্যাপে অর্ডার</span>
         </a>
       </div>
     </form>

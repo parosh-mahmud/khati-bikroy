@@ -30,7 +30,7 @@ export function ProductCard({ product }: { product: ProductWithRelations }) {
       </Link>
 
       <div className="mt-3 flex flex-1 flex-col">
-        <Link href={`/product/${product.slug}`} className="line-clamp-1 font-semibold leading-snug hover:text-paddy">
+        <Link href={`/product/${product.slug}`} className="line-clamp-2 font-semibold leading-snug hover:text-paddy md:line-clamp-1">
           {product.nameBn}
           {product.nameEn && <span className="font-latin text-[13px] font-medium uppercase tracking-wide text-ink-soft"> | {product.nameEn}</span>}
         </Link>
@@ -74,7 +74,7 @@ export function ProductCard({ product }: { product: ProductWithRelations }) {
 
 export function ProductGrid({ products, columns = 4 }: { products: ProductWithRelations[]; columns?: 3 | 4 }) {
   return (
-    <div className={`grid grid-cols-2 gap-x-4 gap-y-8 md:grid-cols-3 ${columns === 4 ? "lg:grid-cols-4" : "lg:gap-x-6"}`}>
+    <div className={`grid grid-cols-2 gap-x-3 gap-y-7 sm:gap-x-4 md:grid-cols-3 md:gap-y-8 ${columns === 4 ? "lg:grid-cols-4" : "lg:gap-x-6"}`}>
       {products.map((p) => (
         <ProductCard key={p.id} product={p} />
       ))}

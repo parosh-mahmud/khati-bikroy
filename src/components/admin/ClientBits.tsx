@@ -138,10 +138,10 @@ export function CategoryForm({
   const c = category;
   return (
     <div className="rounded-xl border border-gray-200 bg-white p-4">
-      <form action={action} className="grid gap-3 md:grid-cols-12 md:items-end">
+      <form action={action} className="grid grid-cols-2 items-end gap-3 md:grid-cols-12">
         {c?.id && <input type="hidden" name="id" value={c.id} />}
         <input type="hidden" name="imageUrl" value={imageUrl} />
-        <div className="flex flex-wrap items-center gap-3 text-xs md:col-span-12">
+        <div className="flex flex-wrap items-center gap-3 text-xs max-md:col-span-2 md:col-span-12">
           <span className="grid h-16 w-16 shrink-0 place-items-center overflow-hidden rounded-full bg-cream ring-1 ring-black/10">
             {imageUrl ? (
               // eslint-disable-next-line @next/next/no-img-element
@@ -200,7 +200,7 @@ export function CategoryForm({
             ))}
           </select>
         </label>
-        <label className="text-xs md:col-span-4">
+        <label className="text-xs max-md:col-span-2 md:col-span-4">
           <span className="mb-1 block font-medium">Tagline (বাংলা)</span>
           <input name="taglineBn" defaultValue={c?.taglineBn ?? ""} className={inputCls} />
         </label>
@@ -216,15 +216,15 @@ export function CategoryForm({
           <span className="mb-1 block font-medium">Order</span>
           <input name="sortOrder" type="number" defaultValue={c?.sortOrder ?? 0} className={inputCls} />
         </label>
-        <label className="flex items-center gap-2 text-xs md:col-span-1">
+        <label className="flex items-center gap-2 py-2 text-xs md:col-span-1">
           <input name="isActive" type="checkbox" defaultChecked={c?.isActive ?? true} className="accent-paddy" /> Active
         </label>
         {(c?.parentId ?? parentId) && (
-          <label className="flex items-center gap-2 text-xs md:col-span-3">
+          <label className="flex items-center gap-2 py-2 text-xs md:col-span-3">
             <input name="inMenu" type="checkbox" defaultChecked={c?.inMenu ?? false} className="accent-paddy" /> Show in menu bar too
           </label>
         )}
-        <div className="flex gap-2 md:col-span-12">
+        <div className="flex flex-wrap gap-2 max-md:col-span-2 md:col-span-12">
           <button disabled={pending || uploading} className={btnPrimary}>
             {pending ? "Saving..." : c?.id ? "Save" : parentId ? "Add subcategory" : "Add category"}
           </button>

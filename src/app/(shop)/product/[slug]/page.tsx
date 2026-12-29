@@ -82,8 +82,8 @@ async function ProductContent({ params }: { params: PageProps<"/product/[slug]">
   return (
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }} />
-      <Container className="py-6 md:py-10">
-        <nav className="mb-6 flex flex-wrap items-center gap-1 text-sm text-ink-soft" aria-label="Breadcrumb">
+      <Container className="py-4 md:py-10">
+        <nav className="mb-4 flex md:mb-6 flex-wrap items-center gap-1 text-sm text-ink-soft" aria-label="Breadcrumb">
           <Link href="/" className="hover:text-paddy">হোম</Link> /
           {product.category.parent && (
             <>
@@ -118,14 +118,14 @@ async function ProductContent({ params }: { params: PageProps<"/product/[slug]">
         />
       </Container>
 
-      <section className="bg-sand py-12">
+      <section className="bg-sand py-8 md:py-12">
         <Container>
-          <h2 className="mb-8 text-3xl font-bold">
+          <h2 className="mb-6 text-2xl font-bold md:mb-8 md:text-3xl">
             আমাদের <span className="circled font-display font-normal">প্রতিশ্রুতি</span>
           </h2>
           <div className="grid grid-cols-2 gap-4 md:grid-cols-4">
             {promises.map((p) => (
-              <div key={p.title} className="rounded-2xl bg-cream p-5">
+              <div key={p.title} className="rounded-2xl bg-cream p-4 md:p-5">
                 <span className="grid h-11 w-11 place-items-center rounded-full bg-turmeric/30 text-paddy">
                   <Icon name={p.icon} />
                 </span>
@@ -138,12 +138,12 @@ async function ProductContent({ params }: { params: PageProps<"/product/[slug]">
       </section>
 
       {related.length > 0 && (
-        <Container className="py-12">
-          <div className="mb-8 flex items-end justify-between">
-            <h2 className="text-3xl font-bold">
+        <Container className="py-8 md:py-12">
+          <div className="mb-6 flex items-end justify-between gap-4 md:mb-8">
+            <h2 className="text-2xl font-bold md:text-3xl">
               আমাদের <span className="circled font-display font-normal">আরও কিছু পণ্য</span>
             </h2>
-            <Link href={`/collection/${product.category.slug}`} className="border-b-2 border-ink pb-1 text-sm font-semibold">
+            <Link href={`/collection/${product.category.slug}`} className="shrink-0 border-b-2 border-ink pb-1 text-sm font-semibold">
               আরও দেখুন
             </Link>
           </div>

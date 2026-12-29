@@ -47,7 +47,7 @@ export default async function CustomerPage(props: PageProps<"/admin/customers/[i
     <>
       <Link href="/admin/customers" className="text-sm text-gray-500 hover:text-paddy">← Customers</Link>
       <PageTitle title={customer.name}>
-        <div className="flex flex-wrap items-center gap-4 text-sm font-medium">
+        <div className="flex flex-wrap items-center gap-4 text-sm font-medium max-md:[&_a]:py-2">
           <a href={`tel:${customer.phone}`} className="text-paddy">{customer.phone}</a>
           <a href={`https://wa.me/88${customer.phone}`} target="_blank" rel="noopener noreferrer" className="text-green-600">WhatsApp</a>
           <Link href={`/admin/orders/new?phone=${customer.phone}`} className={btnPrimary}>+ New order</Link>
@@ -67,7 +67,7 @@ export default async function CustomerPage(props: PageProps<"/admin/customers/[i
         <div className="min-w-0 space-y-6">
           <Card className="overflow-x-auto">
             <h2 className="mb-3 font-semibold">Orders</h2>
-            <table className="w-full text-sm">
+            <table className="stack-table w-full text-sm">
               <tbody className="divide-y divide-gray-100">
                 {orders.map((o) => (
                   <tr key={o.id} className="align-top">
@@ -76,8 +76,8 @@ export default async function CustomerPage(props: PageProps<"/admin/customers/[i
                       <p className="whitespace-nowrap text-xs text-gray-500">{formatDate(o.createdAt)}</p>
                       <p className="text-xs text-gray-500">{sourceLabel[o.source as OrderSource] ?? o.source}</p>
                     </td>
-                    <td className="py-3 pr-3 text-xs">{o.items.map((i) => `${i.nameBn} (${i.variantLabel}) × ${i.quantity}`).join(", ")}</td>
-                    <td className="py-3 pr-3 text-right font-semibold">{tk(o.total)}</td>
+                    <td data-label="Items" className="py-3 pr-3 text-xs">{o.items.map((i) => `${i.nameBn} (${i.variantLabel}) × ${i.quantity}`).join(", ")}</td>
+                    <td data-label="Total" className="py-3 pr-3 text-right font-semibold">{tk(o.total)}</td>
                     <td className="space-y-1 py-3 text-right"><StatusBadge status={o.status} /> <PaymentBadge order={o} /></td>
                   </tr>
                 ))}

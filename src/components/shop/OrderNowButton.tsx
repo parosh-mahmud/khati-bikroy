@@ -44,7 +44,7 @@ export function OrderNowButton({ product, variantId, qty = 1, className = "" }: 
       <dialog
         ref={dialogRef}
         aria-label={`${product.nameBn} অর্ডার করুন`}
-        className="m-auto w-[min(640px,calc(100%-2rem))] rounded-3xl bg-cream p-0 text-left text-ink"
+        className="m-auto w-[min(640px,calc(100%-2rem))] rounded-3xl bg-cream max-sm:mb-0 max-sm:w-full max-sm:max-w-none max-sm:rounded-b-none p-0 text-left text-ink"
         onClose={() => setOpen(false)}
         onClick={(e) => {
           if (e.target === dialogRef.current) dialogRef.current?.close();
@@ -66,10 +66,10 @@ function QuickOrder({ product, variantId, initialQty, onClose }: { product: Prod
   const count = Math.min(qty, maxQty);
 
   return (
-    <div className="max-h-[90vh] overflow-y-auto p-5 md:p-8">
+    <div className="max-h-[90dvh] overflow-y-auto overscroll-contain p-4 pb-[calc(1rem+env(safe-area-inset-bottom))] md:p-8">
       <div className="mb-5 flex items-center justify-between">
         <h2 className="text-2xl font-bold">অর্ডার করুন</h2>
-        <button type="button" onClick={onClose} className="grid h-10 w-10 place-items-center rounded-full hover:bg-sand" aria-label="বন্ধ করুন">
+        <button type="button" onClick={onClose} className="grid h-11 w-11 place-items-center rounded-full hover:bg-sand" aria-label="বন্ধ করুন">
           <Icon name="close" />
         </button>
       </div>
@@ -89,7 +89,7 @@ function QuickOrder({ product, variantId, initialQty, onClose }: { product: Prod
                 type="button"
                 aria-pressed={x.id === v.id}
                 onClick={() => setSelected(x.id)}
-                className={`rounded-lg border-2 px-3 py-1.5 text-sm ${x.id === v.id ? "border-paddy bg-paddy-light font-semibold" : "border-sand-dark"}`}
+                className={`rounded-lg border-2 px-3 py-2 text-sm ${x.id === v.id ? "border-paddy bg-paddy-light font-semibold" : "border-sand-dark"}`}
               >
                 {x.label} · {taka(x.price)}
               </button>

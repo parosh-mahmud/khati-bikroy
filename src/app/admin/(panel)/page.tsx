@@ -59,7 +59,7 @@ export default async function AdminDashboard() {
             <p className="py-8 text-center text-sm text-gray-500">No orders yet.</p>
           ) : (
             <div className="overflow-x-auto">
-              <table className="w-full text-sm">
+              <table className="stack-table w-full text-sm">
                 <tbody className="divide-y divide-gray-100">
                   {recent.map((o) => (
                     <tr key={o.id}>
@@ -67,9 +67,9 @@ export default async function AdminDashboard() {
                         <Link href={`/admin/orders/${o.id}`} className="font-medium text-paddy">{o.orderNo}</Link>
                         <p className="text-xs text-gray-500">{formatDate(o.createdAt)}</p>
                       </td>
-                      <td className="py-2.5">{o.customerName}</td>
-                      <td className="py-2.5 font-medium">{tk(o.total)}</td>
-                      <td className="py-2.5 text-right"><StatusBadge status={o.status} /></td>
+                      <td data-label="Customer" className="py-2.5">{o.customerName}</td>
+                      <td data-label="Total" className="py-2.5 font-medium">{tk(o.total)}</td>
+                      <td data-label="Status" className="py-2.5 text-right"><StatusBadge status={o.status} /></td>
                     </tr>
                   ))}
                 </tbody>

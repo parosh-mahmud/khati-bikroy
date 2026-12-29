@@ -3,7 +3,7 @@ import Link from "next/link";
 import { Suspense } from "react";
 import { logout } from "@/app/admin/actions";
 import { requireAdmin } from "@/lib/auth";
-import { Logo } from "@/components/shop/Misc";
+import { AdminMenu } from "@/components/admin/AdminMenu";
 
 // Admin pages read cookies + live DB data on every request; instant
 // client navigation is not needed for an internal panel.
@@ -35,12 +35,7 @@ async function SuperAdminLink() {
 export default function AdminLayout({ children }: LayoutProps<"/admin">) {
   return (
     <div className="flex min-h-screen flex-1 flex-col bg-gray-50 font-latin text-gray-900 md:flex-row print:block print:bg-white">
-      <aside className="border-b border-gray-200 bg-white md:w-60 md:shrink-0 md:border-b-0 md:border-r print:hidden">
-        <div className="flex items-center justify-between p-4 md:block md:p-6">
-          <Logo />
-          <p className="hidden pt-1 text-xs text-gray-500 md:block">Admin panel</p>
-        </div>
-        <nav className="flex gap-1 overflow-x-auto px-3 pb-3 md:flex-col md:px-3">
+      <AdminMenu>
           {nav.map((n) => (
             <Link key={n.href} href={n.href} className={linkCls}>
               {n.label}
@@ -58,8 +53,7 @@ export default function AdminLayout({ children }: LayoutProps<"/admin">) {
           <form action={logout}>
             <button className="w-full whitespace-nowrap rounded-lg px-3 py-2 text-left text-sm text-gray-500 hover:bg-gray-100">Log out</button>
           </form>
-        </nav>
-      </aside>
+      </AdminMenu>
       <div className="min-w-0 flex-1 p-4 md:p-8 print:p-0">{children}</div>
     </div>
   );

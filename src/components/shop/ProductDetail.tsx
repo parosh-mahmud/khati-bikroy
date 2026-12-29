@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { ProductArt } from "@/components/art/ProductArt";
 import { bn, taka } from "@/lib/format";
 import { FREE_DELIVERY, site, whatsappLink } from "@/lib/site";
@@ -39,6 +39,17 @@ export function ProductDetail({ product }: { product: DetailProduct }) {
   const [img, setImg] = useState(0);
   const [viewing, setViewing] = useState(false);
   const [tab, setTab] = useState<"desc" | "delivery">("desc");
+  const buttons = useRef<HTMLDivElement>(null);
+  const [showBar, setShowBar] = useState(false);
+
+  // phones get a fixed order bar whenever the main order buttons are off screen
+  useEffect(() => {
+    const el = buttons.current;
+    if (!el) return;
+    const seen = new IntersectionObserver(([entry]) => setShowBar(!entry.isIntersecting));
+    seen.observe(el);
+    return () => seen.disconnect();
+  }, []);
 
   const v = product.variants[vi];
   const soldOut = !v || v.stock <= 0;
@@ -59,8 +70,10 @@ export function ProductDetail({ product }: { product: DetailProduct }) {
     maxQty: Math.max(v.stock, 0),
   };
 
+  const orderProduct = { nameBn: product.nameBn, image: product.images[0]?.url ?? null, art: product.art, artColor: product.artColor, variants: product.variants };
+
   return (
-    <div className="grid gap-8 lg:grid-cols-2 lg:gap-14">
+    <div className="grid gap-5 lg:grid-cols-2 lg:gap-14">
       {/* Gallery */}
       <div>
         <div className="relative aspect-square overflow-hidden rounded-3xl bg-white ring-1 ring-sand-dark/50">
@@ -106,13 +119,13 @@ export function ProductDetail({ product }: { product: DetailProduct }) {
           {product.categoryNameBn}
           {product.brand && <> · ব্র্যান্ড: <span className="font-semibold text-paddy">{product.brand}</span></>}
         </p>
-        <h1 className="mt-2 text-3xl font-bold leading-tight md:text-4xl">
+        <h1 className="mt-1 text-2xl font-bold leading-tight md:mt-2 md:text-4xl">
           {product.nameBn}
-          {product.nameEn && <span className="block font-latin text-xl font-medium text-ink-soft md:text-2xl">{product.nameEn}</span>}
+          {product.nameEn && <span className="block font-latin text-lg font-medium text-ink-soft md:text-2xl">{product.nameEn}</span>}
         </h1>
 
         {v && (
-          <div className="mt-5 border-b border-sand-dark pb-5">
+          <div className="mt-3 border-b border-sand-dark pb-4 md:mt-5 md:pb-5">
             <Price large price={v.price} comparePrice={v.comparePrice} />
           </div>
         )}
@@ -163,10 +176,10 @@ export function ProductDetail({ product }: { product: DetailProduct }) {
           </div>
         </div>
 
-        <div className="mt-6 grid gap-3 sm:grid-cols-2">
+        <div ref={buttons} className="mt-6 grid grid-cols-2 gap-3">
           {cartItem && <AddToCartButton item={cartItem} qty={qty} soldOut={soldOut} variant="outline" className="h-14" />}
           <OrderNowButton
-            product={{ nameBn: product.nameBn, image: product.images[0]?.url ?? null, art: product.art, artColor: product.artColor, variants: product.variants }}
+            product={orderProduct}
             variantId={v?.id}
             qty={qty}
             className="h-14 text-base font-bold"
@@ -184,7 +197,9 @@ export function ProductDetail({ product }: { product: DetailProduct }) {
             rel="noopener noreferrer"
             className="flex h-12 items-center justify-center gap-2 rounded-xl bg-whatsapp text-sm font-semibold text-white hover:brightness-95"
           >
-            <WhatsAppIcon className="h-4 w-4" /> হোয়াটসঅ্যাপে অর্ডার
+            <WhatsAppIcon className="h-4 w-4 shrink-0" />
+            <span className="sm:hidden">হোয়াটসঅ্যাপ</span>
+            <span className="hidden sm:inline">হোয়াটসঅ্যাপে অর্ডার</span>
           </a>
         </div>
 
@@ -203,8 +218,8 @@ export function ProductDetail({ product }: { product: DetailProduct }) {
         </ol>
 
         {/* Tabs */}
-        <div className="mt-6 rounded-2xl bg-white p-5 ring-1 ring-sand-dark/50">
-          <div className="mb-4 flex gap-6 border-b border-sand-dark" role="tablist">
+        <div className="mt-6 rounded-2xl bg-white p-4 ring-1 ring-sand-dark/50 md:p-5">
+          <div className="-mt-2 mb-4 flex gap-6 border-b border-sand-dark" role="tablist">
             {(
               [
                 ["desc", "বিবরণ"],
@@ -216,7 +231,7 @@ export function ProductDetail({ product }: { product: DetailProduct }) {
                 role="tab"
                 aria-selected={tab === key}
                 onClick={() => setTab(key)}
-                className={`-mb-px border-b-2 pb-2 text-sm font-semibold ${tab === key ? "border-ink" : "border-transparent text-ink-soft"}`}
+                className={`-mb-px border-b-2 py-2.5 text-sm font-semibold ${tab === key ? "border-ink" : "border-transparent text-ink-soft"}`}
               >
                 {label}
               </button>
@@ -238,6 +253,22 @@ export function ProductDetail({ product }: { product: DetailProduct }) {
           )}
         </div>
       </div>
+
+      {/* hidden with visibility, not removed: the order popup it opens lives inside */}
+      {cartItem && (
+        <div
+          className={`fixed inset-x-0 bottom-0 z-30 flex items-center gap-3 border-t border-sand-dark bg-white px-4 pb-[calc(0.625rem+env(safe-area-inset-bottom))] pt-2.5 shadow-[0_-4px_16px_rgb(0_0_0/0.08)] transition-transform duration-200 lg:hidden ${showBar ? "" : "invisible translate-y-full"}`}
+        >
+          <div className="min-w-0 shrink-0 leading-tight">
+            <p className="text-lg font-semibold text-price">{taka(v.price * qty)}</p>
+            <p className="max-w-24 truncate text-xs text-ink-soft">{v.label}{qty > 1 && <> × {bn(qty)}</>}</p>
+          </div>
+          <div className="grid flex-1 grid-cols-2 gap-2">
+            <AddToCartButton item={cartItem} qty={qty} soldOut={soldOut} variant="outline" className="h-12" />
+            <OrderNowButton product={orderProduct} variantId={v.id} qty={qty} className="h-12 font-bold" />
+          </div>
+        </div>
+      )}
     </div>
   );
 }

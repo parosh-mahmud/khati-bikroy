@@ -121,13 +121,13 @@ export function TrustBadges({ className = "" }: { className?: string }) {
   return (
     <ul className={`grid grid-cols-2 gap-4 md:grid-cols-4 ${className}`}>
       {trustItems.map((t) => (
-        <li key={t.icon} className="flex items-center gap-3">
-          <span className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-paddy-light text-paddy">
+        <li key={t.icon} className="flex items-center gap-2.5 md:gap-3">
+          <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-paddy-light text-paddy md:h-11 md:w-11">
             <Icon name={t.icon} />
           </span>
           <span className="leading-tight">
             <span className="block text-sm font-semibold">{t.bn}</span>
-            <span className="font-latin text-[11px] uppercase tracking-wider text-ink-soft">{t.en}</span>
+            <span className="font-latin hidden text-[11px] uppercase tracking-wider text-ink-soft sm:inline">{t.en}</span>
           </span>
         </li>
       ))}

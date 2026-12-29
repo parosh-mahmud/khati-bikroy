@@ -54,7 +54,7 @@ export default async function OrdersReportPage(props: PageProps<"/admin/orders/r
           </div>
         </header>
 
-        <dl className="mb-4 grid grid-cols-4 gap-2 md:grid-cols-7 print:grid-cols-7">
+        <dl className="mb-4 grid grid-cols-4 gap-2 max-md:min-w-[560px] md:grid-cols-7 print:grid-cols-7">
           {totals.map(([label, value]) => (
             <div key={label} className="rounded border border-gray-300 px-2 py-1.5">
               <dt className="text-gray-600">{label}</dt>
