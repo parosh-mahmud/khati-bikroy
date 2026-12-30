@@ -10,7 +10,7 @@ export async function uploadExists(url: string) {
   return Boolean(name && (await db.uploadedImage.count({ where: { name } })));
 }
 
-/** Drops an uploaded picture once no banner, product or category shows it. */
+/** Drops an uploaded picture once no banner, product, category or review shows it. */
 export async function removeUnusedUpload(url: string) {
   const name = uploadName(url);
   if (!name) return;
@@ -18,6 +18,7 @@ export async function removeUnusedUpload(url: string) {
     db.banner.count({ where: { imageUrl: url } }),
     db.productImage.count({ where: { url } }),
     db.category.count({ where: { imageUrl: url } }),
+    db.review.count({ where: { images: { has: url } } }),
   ]);
   if (uses.every((n) => n === 0)) await db.uploadedImage.deleteMany({ where: { name } });
 }

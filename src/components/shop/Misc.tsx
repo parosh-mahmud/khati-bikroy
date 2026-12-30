@@ -25,6 +25,7 @@ const paths: Record<string, React.ReactNode> = {
       <circle cx="17" cy="19" r="1.5" />
     </>
   ),
+  upload: <path d="M7 18a4.5 4.5 0 0 1-.5-9A6 6 0 0 1 18 8.5 4.8 4.8 0 0 1 17.500 18M12 20v-8M8.500 14.500 12 11l3.500 3.500" />,
   expand: <path d="M9 4H4v5M15 4h5v5M9 20H4v-5M15 20h5v-5" />,
   chevron: <path d="m6 9 6 6 6-6" />,
   menu: <path d="M4 7h16M4 12h16M4 17h16" />,
@@ -92,9 +93,9 @@ export function WhatsAppIcon({ className = "h-5 w-5" }: { className?: string }) 
 
 /* ---------- Brand ---------- */
 
-export function Logo({ light = false }: { light?: boolean }) {
+export function Logo({ light = false, href = "/" }: { light?: boolean; href?: "/" | "/admin" }) {
   return (
-    <Link href="/" className="group flex items-center gap-2" aria-label={`${site.nameBn} হোম`}>
+    <Link href={href} className="group flex items-center gap-2" aria-label={href === "/" ? `${site.nameBn} হোম` : "Dashboard"}>
       <Image src={logoMark} alt="" unoptimized loading="eager" className="h-9 w-9 shrink-0" />
       <span className="flex flex-col leading-none">
         <span className={`whitespace-nowrap font-display text-2xl font-normal ${light ? "text-cream" : "text-paddy"}`}>{site.nameBn}</span>

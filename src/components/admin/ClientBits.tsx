@@ -127,7 +127,7 @@ export function CategoryForm({
     setUploading(true);
     setUploadError("");
     try {
-      setImageUrl(await uploadSquarePhoto(file, "white")); // shown on a white tile
+      setImageUrl(await uploadSquarePhoto(file, "cover")); // shown in a circle, so fill it
     } catch (err) {
       setUploadError(err instanceof Error ? err.message : "Upload failed");
     }
@@ -142,12 +142,12 @@ export function CategoryForm({
         {c?.id && <input type="hidden" name="id" value={c.id} />}
         <input type="hidden" name="imageUrl" value={imageUrl} />
         <div className="flex flex-wrap items-center gap-3 text-xs max-md:col-span-2 md:col-span-12">
-          <span className="grid h-16 w-16 shrink-0 place-items-center rounded-[24%] bg-white ring-1 ring-black/10">
+          <span className="grid h-16 w-16 shrink-0 place-items-center overflow-hidden rounded-full bg-white ring-1 ring-black/10">
             {imageUrl ? (
               // eslint-disable-next-line @next/next/no-img-element
-              <img src={imageUrl} alt="" className="h-[66%] w-[66%] rounded-[12%] object-contain" />
+              <img src={imageUrl} alt="" className="h-full w-full object-cover" />
             ) : (
-              <ProductArt art={c?.art ?? "jar"} backdrop={false} className="h-[66%] w-[66%]" />
+              <ProductArt art={c?.art ?? "jar"} backdrop={false} className="h-[76%] w-[76%]" />
             )}
           </span>
           <label className={`${btnGhost} cursor-pointer focus-within:ring-2 focus-within:ring-paddy/40`}>
@@ -175,7 +175,7 @@ export function CategoryForm({
             ) : imageUrl !== (c?.imageUrl ?? "") ? (
               <span className="font-medium">Picture not saved yet. Press “{c?.id ? "Save" : parentId ? "Add subcategory" : "Add category"}”.</span>
             ) : (
-              !imageUrl && <span className="text-gray-500">Best: a simple icon on a white or clear background, 512 × 512 px or larger. Without a picture, the drawing is shown.</span>
+              !imageUrl && <span className="text-gray-500">Best: square, 600 × 600 px or larger, with the product in the middle. It fills a circle. Without a picture, the drawing is shown.</span>
             )}
           </span>
         </div>

@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useEffect } from "react";
 import { bn, taka } from "@/lib/format";
 import { deliveryNote } from "@/lib/site";
-import { cartSubtotal, useCart, type CartItem } from "@/store/cart";
+import { cartCount, cartSubtotal, useCart, type CartItem } from "@/store/cart";
 import { Icon } from "./Misc";
 import { OrderForm } from "./OrderForm";
 import { ProductImage } from "./ProductImage";
@@ -50,6 +50,25 @@ export function CartToast() {
         কার্ট দেখুন
       </Link>
     </div>
+  );
+}
+
+/** Cart total on the right edge of the screen. Computers only; phones have the order bar. */
+export function FloatingCart() {
+  const items = useCart((s) => s.items);
+  const hydrated = useCart((s) => s.hydrated);
+  const shown = hydrated ? items : [];
+  return (
+    <Link
+      href="/cart"
+      aria-label={`কার্ট: ${bn(cartCount(shown))}টি পণ্য, ${taka(cartSubtotal(shown))}`}
+      className="fixed right-0 top-1/3 z-30 hidden w-16 overflow-hidden rounded-l-lg text-center text-xs font-semibold shadow-lg xl:block print:hidden"
+    >
+      <span className="flex flex-col items-center gap-1 bg-turmeric px-1 py-2.5 text-ink">
+        <Icon name="bag" className="h-6 w-6" /> {bn(cartCount(shown))}টি পণ্য
+      </span>
+      <span className="block bg-white px-1 py-2 text-price">{taka(cartSubtotal(shown))}</span>
+    </Link>
   );
 }
 

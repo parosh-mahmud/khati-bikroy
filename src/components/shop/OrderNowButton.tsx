@@ -19,11 +19,13 @@ type Props = {
   /** size and quantity already picked on the product page */
   variantId?: string;
   qty?: number;
+  /** green instead of yellow, beside a yellow cart button */
+  dark?: boolean;
   className?: string;
 };
 
 /** Opens a one-product cash-on-delivery order, leaving the cart alone. */
-export function OrderNowButton({ product, variantId, qty = 1, className = "" }: Props) {
+export function OrderNowButton({ product, variantId, qty = 1, dark, className = "" }: Props) {
   const dialogRef = useRef<HTMLDialogElement>(null);
   const [open, setOpen] = useState(false);
   const soldOut = product.variants.every((v) => v.stock <= 0);
@@ -37,7 +39,7 @@ export function OrderNowButton({ product, variantId, qty = 1, className = "" }: 
           setOpen(true);
           dialogRef.current?.showModal();
         }}
-        className={`flex h-11 w-full items-center justify-center rounded-xl bg-turmeric text-sm font-semibold tracking-wide text-ink transition hover:bg-turmeric-dark disabled:cursor-not-allowed disabled:opacity-50 ${className}`}
+        className={`flex h-11 w-full items-center justify-center rounded-xl text-sm font-semibold tracking-wide transition ${dark ? "bg-paddy-dark text-white hover:bg-paddy" : "bg-turmeric text-ink hover:bg-turmeric-dark"} disabled:cursor-not-allowed disabled:opacity-50 ${className}`}
       >
         অর্ডার করুন
       </button>

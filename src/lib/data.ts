@@ -2,7 +2,8 @@ import { cacheLife, cacheTag } from "next/cache";
 import type { Prisma } from "@/generated/prisma/client";
 import { db } from "@/lib/db";
 import { getPictureRatio } from "@/lib/picture-ratio";
-import { descriptionToHtml } from "@/lib/rich-text";
+import { reviewTotals } from "@/lib/reviews";
+import { descriptionToHtml, richTextToPlain } from "@/lib/rich-text";
 
 /**
  * Public catalogue queries. All are cached with the "catalog" tag;
@@ -131,6 +132,13 @@ export async function getDescriptionHtml(text: string | null) {
   return descriptionToHtml(text);
 }
 
+/** A summary without formatting. Cached like getDescriptionHtml. */
+export async function getPlainText(text: string | null) {
+  "use cache";
+  cacheLife("days");
+  return richTextToPlain(text);
+}
+
 export async function getProductBySlug(slug: string) {
   "use cache";
   cacheLife("hours");
@@ -138,8 +146,26 @@ export async function getProductBySlug(slug: string) {
   return db.product.findFirst({ where: { ...activeProduct, slug }, include: productInclude });
 }
 
-/** Same category first, then the rest of the parent category. */
-export async function getRelatedProducts(categoryId: string, parentId: string | null, excludeId: string, take = 4) {
+/** Approved reviews of a product, newest first, with the rating totals. Never includes phone numbers. */
+export async function getReviews(productId: string) {
+  "use cache";
+  cacheLife("hours");
+  cacheTag("catalog");
+  const where = { productId, status: "APPROVED" };
+  const [groups, list] = await Promise.all([
+    db.review.groupBy({ by: ["rating"], where, _count: true }),
+    db.review.findMany({
+      where,
+      orderBy: { createdAt: "desc" },
+      take: 100,
+      select: { id: true, name: true, rating: true, body: true, images: true, createdAt: true },
+    }),
+  ]);
+  return { ...reviewTotals(groups.map((g) => ({ rating: g.rating, count: g._count }))), list };
+}
+
+/** Same category first, then the rest of the parent category, then anything else. */
+export async function getRelatedProducts(categoryId: string, parentId: string | null, excludeId: string, take = 5) {
   "use cache";
   cacheLife("hours");
   cacheTag("catalog");
@@ -158,7 +184,15 @@ export async function getRelatedProducts(categoryId: string, parentId: string | 
     orderBy,
     take: take - same.length,
   });
-  return [...same, ...others];
+  const found = [...same, ...others];
+  if (found.length === take) return found;
+  const rest = await db.product.findMany({
+    where: { ...activeProduct, id: { notIn: [excludeId, ...found.map((p) => p.id)] } },
+    include: productInclude,
+    orderBy: [{ isFeatured: "desc" }, ...orderBy],
+    take: take - found.length,
+  });
+  return [...found, ...rest];
 }
 
 export async function getProductSlugs() {

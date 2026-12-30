@@ -54,7 +54,7 @@ function Copy({ order, office }: { order: Order; office: boolean }) {
     <section className="flex min-h-[136mm] break-inside-avoid flex-col p-5 text-xs print:px-0 print:py-2">
       <header className="flex items-start justify-between gap-4 border-b-2 border-paddy pb-2">
         <div>
-          <Logo />
+          <Logo href="/admin" />
           <p className="mt-1 text-gray-600">{site.domain} · {site.phone}</p>
         </div>
         <div className="text-right">

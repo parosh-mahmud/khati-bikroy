@@ -65,20 +65,21 @@ function hexOr(color: string, fallback: string) {
 
 const alignIcon = { left: "M4 6h16M4 12h10M4 18h13", center: "M4 6h16M7 12h10M5 18h14", right: "M4 6h16M10 12h10M7 18h13", justify: "M4 6h16M4 12h16M4 18h16" };
 
-export function RichTextEditor({ label, initialHtml, onChange }: { label: string; initialHtml: string; onChange: (html: string) => void }) {
+/** compact: for a few lines of text, without headings, quotes, lines and pictures. */
+export function RichTextEditor({ label, initialHtml, compact = false, onChange }: { label: string; initialHtml: string; compact?: boolean; onChange: (html: string) => void }) {
   const editor = useEditor({
     extensions,
     content: initialHtml,
     immediatelyRender: false, // rendered on the server first
-    editorProps: { attributes: { class: "rich-text min-h-48 px-4 py-3 text-sm outline-none", role: "textbox", "aria-multiline": "true", "aria-label": label } },
+    editorProps: { attributes: { class: `rich-text ${compact ? "min-h-20" : "min-h-48"} px-4 py-3 text-sm outline-none`, role: "textbox", "aria-multiline": "true", "aria-label": label } },
     onUpdate: ({ editor }) => onChange(editor.isEmpty ? "" : editor.getHTML()),
   });
 
   // the toolbar follows the editor's state, so it can only start once the editor exists
-  return editor ? <EditorBox editor={editor} /> : <div className="h-64 animate-pulse rounded-lg bg-gray-100" />;
+  return editor ? <EditorBox editor={editor} compact={compact} /> : <div className={`${compact ? "h-32" : "h-64"} animate-pulse rounded-lg bg-gray-100`} />;
 }
 
-function EditorBox({ editor }: { editor: Editor }) {
+function EditorBox({ editor, compact }: { editor: Editor; compact: boolean }) {
   const [link, setLink] = useState<string | null>(null); // text in the link box; null = closed
   const [note, setNote] = useState("");
   const [uploading, setUploading] = useState(false);
@@ -143,7 +144,7 @@ function EditorBox({ editor }: { editor: Editor }) {
   return (
     <div className="rounded-lg border border-gray-300 bg-white focus-within:border-paddy focus-within:ring-2 focus-within:ring-paddy/20">
       <div role="toolbar" aria-label="Text formatting" className="flex flex-wrap items-center gap-0.5 rounded-t-lg border-b border-gray-200 bg-gray-50 p-1.5">
-        <select aria-label="Text type" className={select} value={s.block} onChange={(e) => {
+        {!compact && <select aria-label="Text type" className={select} value={s.block} onChange={(e) => {
           const level = Number(e.target.value);
           if (level) run().setHeading({ level: level as 2 | 3 | 4 }).run();
           else run().setParagraph().run();
@@ -152,7 +153,7 @@ function EditorBox({ editor }: { editor: Editor }) {
           <option value="2">Heading 1</option>
           <option value="3">Heading 2</option>
           <option value="4">Heading 3</option>
-        </select>
+        </select>}
         <select aria-label="Text size" className={select} value={s.size} onChange={(e) => (e.target.value ? run().setFontSize(e.target.value).run() : run().unsetFontSize().run())}>
           <option value="0.85em">Small</option>
           <option value="">Medium</option>
@@ -176,8 +177,10 @@ function EditorBox({ editor }: { editor: Editor }) {
         <Sep />
         <Btn label="Bullet list" active={s.bullet} onClick={() => run().toggleBulletList().run()}>•≡</Btn>
         <Btn label="Numbered list" active={s.ordered} onClick={() => run().toggleOrderedList().run()}>1≡</Btn>
-        <Btn label="Quote" active={s.quote} onClick={() => run().toggleBlockquote().run()}>❝</Btn>
-        <Btn label="Line" onClick={() => run().setHorizontalRule().run()}>―</Btn>
+        {!compact && <>
+          <Btn label="Quote" active={s.quote} onClick={() => run().toggleBlockquote().run()}>❝</Btn>
+          <Btn label="Line" onClick={() => run().setHorizontalRule().run()}>―</Btn>
+        </>}
         <Sep />
         {(["left", "center", "right", "justify"] as const).map((a) => (
           <Btn key={a} label={`Align ${a}`} active={s.align === a} onClick={() => run().setTextAlign(a).run()}>
@@ -186,14 +189,14 @@ function EditorBox({ editor }: { editor: Editor }) {
         ))}
         <Sep />
         <Btn label="Link" active={s.link || link !== null} onClick={() => setLink(link === null ? String(editor.getAttributes("link").href ?? "") : null)}>🔗</Btn>
-        <label title="Add picture" className="grid h-8 min-w-8 cursor-pointer place-items-center rounded px-1.5 text-sm hover:bg-paddy-light focus-within:ring-2 focus-within:ring-paddy/40">
+        {!compact && <label title="Add picture" className="grid h-8 min-w-8 cursor-pointer place-items-center rounded px-1.5 text-sm hover:bg-paddy-light focus-within:ring-2 focus-within:ring-paddy/40">
           {uploading ? "…" : "🖼"}
           <input type="file" aria-label="Add picture" accept="image/jpeg,image/png,image/webp,image/avif" className="sr-only" disabled={uploading} onChange={(e) => {
             const file = e.target.files?.[0];
             e.target.value = "";
             void addPicture(file);
           }} />
-        </label>
+        </label>}
         <Sep />
         <Btn label="Clear formatting" onClick={() => run().unsetAllMarks().clearNodes().unsetTextAlign().run()}>T✕</Btn>
         <Btn label="Undo (Ctrl+Z)" disabled={!s.canUndo} onClick={() => run().undo().run()}>↶</Btn>

@@ -2,11 +2,13 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
-import { Container, Icon } from "@/components/shop/Misc";
-import { ProductGrid } from "@/components/shop/ProductCard";
+import { FloatingCart } from "@/components/shop/CartUI";
+import { Container } from "@/components/shop/Misc";
+import { SmallProductCard } from "@/components/shop/ProductCard";
 import { ProductDetail } from "@/components/shop/ProductDetail";
-import { getDescriptionHtml, getProductBySlug, getProductSlugs, getRelatedProducts } from "@/lib/data";
-import { bothNames } from "@/lib/format";
+import { Reviews } from "@/components/shop/Reviews";
+import { getDescriptionHtml, getPlainText, getProductBySlug, getProductSlugs, getRelatedProducts, getReviews } from "@/lib/data";
+import { bn, bothNames } from "@/lib/format";
 import { site } from "@/lib/site";
 
 export async function generateStaticParams() {
@@ -22,17 +24,14 @@ export async function generateMetadata(props: PageProps<"/product/[slug]">): Pro
   if (!p) return {};
   return {
     title: bothNames(p),
-    description: p.summaryBn ?? undefined,
+    description: (await getPlainText(p.summaryBn)) || undefined,
     openGraph: { images: p.images[0]?.url ? [p.images[0].url] : undefined },
   };
 }
 
-const promises = [
-  { icon: "leaf", title: "সরাসরি উৎস থেকে", text: "উৎপাদকের কাছ থেকে নিজেরা সংগ্রহ করি" },
-  { icon: "shield", title: "ভেজালমুক্ত", text: "কোনো কেমিক্যাল, রং বা প্রিজারভেটিভ নয়" },
-  { icon: "cash", title: "দেখে নিয়ে মূল্য", text: "হাতে পেয়ে যাচাই করে টাকা দিন" },
-  { icon: "truck", title: "সারাদেশে ডেলিভারি", text: "যত্ন করে প্যাক করে পাঠাই" },
-];
+const box = "rounded-xl bg-white shadow-sm ring-1 ring-sand-dark/40";
+const section = "mt-4 scroll-mt-24 p-4 md:mt-5 md:p-6 lg:scroll-mt-44";
+const jump = "rounded-md bg-sand px-5 py-2.5 text-sm font-semibold hover:bg-paddy-light";
 
 export default function ProductPage(props: PageProps<"/product/[slug]">) {
   return (
@@ -59,17 +58,22 @@ async function ProductContent({ params }: { params: PageProps<"/product/[slug]">
   const { slug } = await params;
   const product = await getProductBySlug(slug);
   if (!product) notFound();
-  const [related, descriptionHtml] = await Promise.all([
+  const [related, reviews, summaryHtml, descriptionHtml] = await Promise.all([
     getRelatedProducts(product.categoryId, product.category.parentId, product.id),
+    getReviews(product.id),
+    getDescriptionHtml(product.summaryBn),
     getDescriptionHtml(product.descriptionBn),
   ]);
+
+  const description = descriptionHtml || summaryHtml;
 
   const jsonLd = {
     "@context": "https://schema.org",
     "@type": "Product",
     name: bothNames(product),
-    description: product.summaryBn,
-    brand: { "@type": "Brand", name: site.nameEn },
+    description: (await getPlainText(product.summaryBn)) || undefined,
+    brand: { "@type": "Brand", name: product.brand || site.nameEn },
+    aggregateRating: reviews.count ? { "@type": "AggregateRating", ratingValue: reviews.average.toFixed(1), reviewCount: reviews.count } : undefined,
     offers: product.variants.map((v) => ({
       "@type": "Offer",
       priceCurrency: "BDT",
@@ -82,15 +86,15 @@ async function ProductContent({ params }: { params: PageProps<"/product/[slug]">
   return (
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }} />
-      <Container className="py-4 md:py-10">
-        <nav className="mb-4 flex md:mb-6 flex-wrap items-center gap-1 text-sm text-ink-soft" aria-label="Breadcrumb">
-          <Link href="/" className="hover:text-paddy">হোম</Link> /
+      <Container className="py-3 md:py-5">
+        <nav className="mb-3 flex flex-wrap items-center gap-1.5 text-sm text-ink-soft" aria-label="Breadcrumb">
+          <Link href="/" className="hover:text-paddy">হোম</Link> ›
           {product.category.parent && (
             <>
-              <Link href={`/collection/${product.category.parent.slug}`} className="hover:text-paddy">{product.category.parent.nameBn}</Link> /
+              <Link href={`/collection/${product.category.parent.slug}`} className="hover:text-paddy">{product.category.parent.nameBn}</Link> ›
             </>
           )}
-          <Link href={`/collection/${product.category.slug}`} className="hover:text-paddy">{product.category.nameBn}</Link> /
+          <Link href={`/collection/${product.category.slug}`} className="hover:text-paddy">{product.category.nameBn}</Link> ›
           <span className="text-ink">{product.nameBn}</span>
         </nav>
 
@@ -100,11 +104,10 @@ async function ProductContent({ params }: { params: PageProps<"/product/[slug]">
             slug: product.slug,
             nameBn: product.nameBn,
             nameEn: product.nameEn,
-            summaryBn: product.summaryBn,
-            descriptionHtml,
+            summaryHtml,
+            brand: product.brand || site.nameEn,
             art: product.art,
             artColor: product.artColor,
-            categoryNameBn: product.category.nameBn,
             images: product.images.map((i) => ({ url: i.url, alt: i.alt })),
             variants: product.variants.map((v) => ({
               id: v.id,
@@ -115,40 +118,39 @@ async function ProductContent({ params }: { params: PageProps<"/product/[slug]">
             })),
           }}
         />
+
+        <nav aria-label="পণ্যের তথ্য" className={`mt-4 flex gap-2 p-2 md:mt-6 ${box}`}>
+          {description && <a href="#description" className={jump}>বিবরণ</a>}
+          <a href="#reviews" className={jump}>রিভিউ ({bn(reviews.count)})</a>
+        </nav>
+
+        {description && (
+          <section id="description" className={`${section} ${box}`}>
+            <h2 className="underlined text-lg font-bold">পণ্যের বিবরণ</h2>
+            <div className="rich-text mt-5 text-sm text-ink-soft md:text-base" dangerouslySetInnerHTML={{ __html: description }} />
+          </section>
+        )}
+
+        <section id="reviews" aria-label="রিভিউ" className={`${section} ${box}`}>
+          <Reviews productId={product.id} data={reviews} />
+        </section>
       </Container>
 
-      <section className="bg-sand py-8 md:py-12">
-        <Container>
-          <h2 className="mb-6 text-2xl font-bold md:mb-8 md:text-3xl">
-            আমাদের <span className="circled font-display font-normal">প্রতিশ্রুতি</span>
-          </h2>
-          <div className="grid grid-cols-2 gap-4 md:grid-cols-4">
-            {promises.map((p) => (
-              <div key={p.title} className="rounded-2xl bg-cream p-4 md:p-5">
-                <span className="grid h-11 w-11 place-items-center rounded-full bg-turmeric/30 text-paddy">
-                  <Icon name={p.icon} />
-                </span>
-                <p className="mt-3 font-semibold">{p.title}</p>
-                <p className="mt-1 text-sm text-ink-soft">{p.text}</p>
-              </div>
-            ))}
-          </div>
-        </Container>
-      </section>
-
       {related.length > 0 && (
-        <Container className="py-8 md:py-12">
-          <div className="mb-6 flex items-end justify-between gap-4 md:mb-8">
-            <h2 className="text-2xl font-bold md:text-3xl">
-              আমাদের <span className="circled font-display font-normal">আরও কিছু পণ্য</span>
-            </h2>
-            <Link href={`/collection/${product.category.slug}`} className="shrink-0 border-b-2 border-ink pb-1 text-sm font-semibold">
-              আরও দেখুন
-            </Link>
+        <Container className="pb-10 pt-3 md:pb-14 md:pt-4">
+          <div className="mb-4 flex items-center justify-between gap-4 border-b border-sand-dark/60 pb-3">
+            <h2 className="text-xl font-bold">সম্পর্কিত পণ্য</h2>
+            <Link href="/products" className="shrink-0 py-1 text-sm font-semibold text-price hover:underline">আরও পণ্য →</Link>
           </div>
-          <ProductGrid products={related} />
+          <ul className="grid grid-cols-2 gap-3 md:grid-cols-4 lg:grid-cols-5 lg:gap-4">
+            {related.map((p, i) => (
+              // the fifth one only fits on computers
+              <li key={p.id} className={i === 4 ? "max-lg:hidden" : ""}><SmallProductCard product={p} /></li>
+            ))}
+          </ul>
         </Container>
       )}
+      <FloatingCart />
     </>
   );
 }

@@ -46,7 +46,7 @@ export default async function OrdersReportPage(props: PageProps<"/admin/orders/r
 
       <div className="overflow-x-auto bg-white p-5 text-xs text-black shadow-sm print:overflow-visible print:p-0 print:shadow-none">
         <header className="mb-3 flex items-start justify-between gap-4">
-          <Logo />
+          <Logo href="/admin" />
           <div className="text-right">
             <h1 className="text-base font-bold">Orders report</h1>
             <p>{describeOrderFilters(filters)}</p>

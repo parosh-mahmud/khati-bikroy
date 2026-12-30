@@ -7,9 +7,9 @@ const toBlob = (canvas: HTMLCanvasElement, quality: number) =>
 /**
  * Makes any photo a PHOTO_SIDE square, so all pictures match in the store.
  * "whole" keeps the entire photo and fills the space left over with a soft copy of it;
- * "white" keeps the entire picture on plain white, for icons.
+ * "cover" fills the square and trims the edges.
  */
-export async function squarePhoto(file: File, fit: "whole" | "white" = "whole"): Promise<File> {
+export async function squarePhoto(file: File, fit: "whole" | "cover" = "whole"): Promise<File> {
   let photo: ImageBitmap;
   try {
     photo = await createImageBitmap(file);
@@ -44,7 +44,7 @@ export async function squarePhoto(file: File, fit: "whole" | "white" = "whole"):
     const scale = side / Math.max(w, h);
     ctx.fillRect((side - w * scale) / 2, (side - h * scale) / 2, w * scale, h * scale);
   }
-  place(ctx, side, side / Math.max(w, h));
+  place(ctx, side, side / (fit === "cover" ? Math.min(w, h) : Math.max(w, h)));
   photo.close();
 
   const blob = await toBlob(canvas, 0.86);
@@ -53,7 +53,7 @@ export async function squarePhoto(file: File, fit: "whole" | "white" = "whole"):
 }
 
 /** Sizes the photo, stores it and returns its address. Throws with a message to show. */
-export async function uploadSquarePhoto(file: File, fit?: "whole" | "white"): Promise<string> {
+export async function uploadSquarePhoto(file: File, fit?: "whole" | "cover"): Promise<string> {
   const body = new FormData();
   body.append("file", await squarePhoto(file, fit));
   const res = await fetch("/api/admin/upload", { method: "POST", body }).catch(() => null);

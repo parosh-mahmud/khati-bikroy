@@ -5,6 +5,7 @@ import { startTransition, useActionState, useState } from "react";
 import { saveProduct, type ProductPayload } from "@/app/admin/actions";
 import { ART_KEYS, ProductArt } from "@/components/art/ProductArt";
 import { slugify } from "@/lib/format";
+import { site } from "@/lib/site";
 import { readSize, sizeLabel } from "@/lib/size-units";
 import { PHOTO_SIDE, uploadSquarePhoto } from "@/lib/square-photo";
 import { btnGhost, btnPrimary, Card, inputCls } from "./AdminUI";
@@ -20,6 +21,7 @@ export type ProductFormValue = {
   slug: string;
   categoryId: string;
   summaryBn: string;
+  brand: string;
   descriptionBn: string;
   art: string;
   artColor: string;
@@ -44,6 +46,7 @@ export function ProductForm({
     slug: initial?.slug ?? "",
     categoryId: initial?.categoryId ?? categories[0]?.id ?? "",
     summaryBn: initial?.summaryBn ?? "",
+    brand: initial?.brand ?? site.nameEn,
     descriptionBn: initial?.descriptionBn ?? "",
     art: initial?.art ?? "jar",
     artColor: initial?.artColor ?? "#C4532E",
@@ -157,14 +160,18 @@ export function ProductForm({
               </select>
             </label>
             <label className="text-sm">
+              <span className="mb-1 block font-medium">Brand (ব্র্যান্ড)</span>
+              <input className={inputCls} value={f.brand} maxLength={60} onChange={(e) => set("brand", e.target.value)} placeholder={site.nameEn} />
+            </label>
+            <label className="text-sm">
               <span className="mb-1 block font-medium">Sort order</span>
               <input type="number" className={inputCls} value={f.sortOrder} onChange={(e) => set("sortOrder", e.target.value)} />
             </label>
           </div>
-          <label className="mt-4 block text-sm">
+          <div className="mt-4 text-sm">
             <span className="mb-1 block font-medium">Short summary (বাংলা)</span>
-            <input className={inputCls} value={f.summaryBn} onChange={(e) => set("summaryBn", e.target.value)} />
-          </label>
+            <RichTextEditor compact label="Short summary" initialHtml={f.summaryBn} onChange={(html) => set("summaryBn", html)} />
+          </div>
           <div className="mt-4 text-sm">
             <span className="mb-1 block font-medium">Description (বাংলা)</span>
             <RichTextEditor label="Description" initialHtml={f.descriptionBn} onChange={(html) => set("descriptionBn", html)} />

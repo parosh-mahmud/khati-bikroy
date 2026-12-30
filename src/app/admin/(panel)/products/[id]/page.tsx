@@ -6,6 +6,7 @@ import { requireAdmin } from "@/lib/auth";
 import { getCategoryOptions } from "@/lib/categories";
 import { db } from "@/lib/db";
 import { descriptionToHtml } from "@/lib/rich-text";
+import { site } from "@/lib/site";
 
 export default async function EditProductPage(props: PageProps<"/admin/products/[id]">) {
   await requireAdmin();
@@ -33,7 +34,8 @@ export default async function EditProductPage(props: PageProps<"/admin/products/
           nameEn: product.nameEn,
           slug: product.slug,
           categoryId: product.categoryId,
-          summaryBn: product.summaryBn ?? "",
+          summaryBn: descriptionToHtml(product.summaryBn),
+          brand: product.brand || site.nameEn,
           descriptionBn: descriptionToHtml(product.descriptionBn),
           art: product.art,
           artColor: product.artColor,

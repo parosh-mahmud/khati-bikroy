@@ -34,7 +34,7 @@ const options: sanitizeHtml.IOptions = {
 const escape = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
 
 /**
- * Safe HTML for a product description. Descriptions written before the editor
+ * Safe HTML for a product's summary or description. Texts written before the editor
  * existed are plain text; their line breaks are kept.
  */
 export function descriptionToHtml(text: string | null | undefined): string {
@@ -49,4 +49,17 @@ export function descriptionToHtml(text: string | null | undefined): string {
   const clean = sanitizeHtml(html, options).replace(/(<p[^>]*><\/p>\s*)+$/, ""); // no blank lines at the end
   const empty = !/<(img|hr)\b/.test(clean) && !clean.replace(/<[^>]*>|&nbsp;/g, "").trim();
   return empty ? "" : clean;
+}
+
+/** The same text without any formatting, for places that can't show it, like search results. */
+export function richTextToPlain(text: string | null | undefined): string {
+  const spaced = descriptionToHtml(text).replace(/<br\s*\/?>|<\/(p|li|h[2-4]|blockquote)>/g, "$& ");
+  return sanitizeHtml(spaced, { allowedTags: [], allowedAttributes: {} })
+    .replace(/&nbsp;/g, " ")
+    .replace(/&lt;/g, "<")
+    .replace(/&gt;/g, ">")
+    .replace(/&quot;/g, '"')
+    .replace(/&amp;/g, "&")
+    .replace(/\s+/g, " ")
+    .trim();
 }

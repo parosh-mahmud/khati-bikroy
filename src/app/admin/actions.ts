@@ -11,7 +11,7 @@ import { toLatinDigits } from "@/lib/format";
 import { createOrder, manualOrderSchema, OrderError, type OrderInput } from "@/lib/orders";
 import { OPEN_STATUSES } from "@/lib/order-summary";
 import { descriptionToHtml } from "@/lib/rich-text";
-import { ORDER_STATUSES, PAYMENT_METHODS } from "@/lib/site";
+import { ORDER_STATUSES, PAYMENT_METHODS, site } from "@/lib/site";
 import { removeUnusedUpload, uploadExists } from "@/lib/uploads";
 
 export type ActionState = { error?: string; ok?: boolean } | undefined;
@@ -92,7 +92,8 @@ const productSchema = z.object({
     .toLowerCase()
     .regex(/^[a-z0-9]+(-[a-z0-9]+)*$/, "Slug: lowercase letters, numbers and dashes only"),
   categoryId: z.string().min(1, "ক্যাটাগরি বাছুন"),
-  summaryBn: z.string().trim().optional(),
+  summaryBn: z.string().max(10_000, "Short summary is too long").optional(),
+  brand: z.string().trim().max(60, "Brand is too long").optional(),
   descriptionBn: z.string().max(50_000, "Description is too long").optional(),
   art: z.string().default("jar"),
   artColor: z.string().regex(/^#[0-9a-fA-F]{6}$/).default("#C4532E"),
@@ -129,7 +130,8 @@ export async function saveProduct(_prev: ActionState, formData: FormData): Promi
   const { id, variants, images, ...data } = parsed.data;
   const clean = {
     ...data,
-    summaryBn: data.summaryBn || null,
+    summaryBn: descriptionToHtml(data.summaryBn) || null,
+    brand: data.brand || site.nameEn,
     descriptionBn: descriptionToHtml(data.descriptionBn) || null,
   };
 
@@ -177,7 +179,9 @@ export async function deleteProduct(formData: FormData) {
     // keep order history intact — just hide it from the store
     await db.product.update({ where: { id }, data: { isActive: false } });
   } else {
-    await db.product.delete({ where: { id } });
+    const reviews = await db.review.findMany({ where: { productId: id }, select: { images: true } });
+    await db.product.delete({ where: { id } }); // its reviews go with it
+    for (const url of reviews.flatMap((r) => r.images)) await removeUnusedUpload(url);
   }
   updateTag("catalog");
   redirect("/admin/products");

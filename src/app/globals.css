@@ -44,6 +44,17 @@ body {
   -webkit-box-decoration-break: clone;
 }
 
+/* Short line under a section title */
+.underlined::after {
+  content: "";
+  display: block;
+  width: 3rem;
+  height: 3px;
+  margin-top: 0.4rem;
+  border-radius: 9px;
+  background: var(--color-turmeric);
+}
+
 /* Hand-drawn circle around a word */
 .circled {
   position: relative;

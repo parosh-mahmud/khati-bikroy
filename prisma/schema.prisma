@@ -39,7 +39,7 @@ model Product {
   summaryBn     String?
   descriptionBn String?
   origin        String? // no longer shown or edited; kept so old values aren't lost
-  brand         String? // same as origin
+  brand         String? // the shop's own name is shown when empty
   art           String           @default("jar") // fallback illustration key
   artColor      String           @default("#C4532E")
   isFeatured    Boolean          @default(false) // best seller
@@ -50,6 +50,7 @@ model Product {
   variants      ProductVariant[]
   images        ProductImage[]
   orderItems    OrderItem[]
+  reviews       Review[]
   createdAt     DateTime         @default(now())
   updatedAt     DateTime         @updatedAt
 
@@ -81,7 +82,25 @@ model ProductImage {
   @@index([productId])
 }
 
-/// Admin-uploaded photo, served at /uploads/<name>. Kept in the database
+/// Written by a customer on the product page. Shown once an admin approves it.
+model Review {
+  id        String   @id @default(cuid())
+  productId String
+  product   Product  @relation(fields: [productId], references: [id], onDelete: Cascade)
+  name      String
+  phone     String // 01XXXXXXXXX, admins only
+  rating    Int // 1-5
+  body      String
+  images    String[] // uploads, 3 at most
+  status    String   @default("PENDING") // PENDING | APPROVED | HIDDEN
+  createdAt DateTime @default(now())
+
+  @@unique([productId, phone])
+  @@index([status])
+  @@index([createdAt])
+}
+
+/// Uploaded photo, served at /uploads/<name>. Kept in the database
 /// because serverless hosts (Vercel) have no writable disk.
 model UploadedImage {
   name        String   @id // generated file name, e.g. "1765-ab12.webp"

@@ -7,7 +7,7 @@ import { Container, Icon, TrustBadges } from "@/components/shop/Misc";
 import { ProductGrid } from "@/components/shop/ProductCard";
 import { CategoryTile } from "@/components/shop/CategoryTile";
 import { SectionHeading } from "@/components/shop/SectionHeading";
-import { getAllProducts, getBanners, getCategories, getFeaturedProducts } from "@/lib/data";
+import { getAllProducts, getBanners, getCategories, getFeaturedProducts, getPlainText } from "@/lib/data";
 import { slotRatio } from "@/lib/banners";
 import { site } from "@/lib/site";
 
@@ -57,14 +57,14 @@ export default async function HomePage() {
   const sideBanners = banners.filter((b) => b.slot === "SIDE");
   const mainRatio = slotRatio("MAIN", mainBanners[0]?.ratio);
   const sideRatio = slotRatio("SIDE", sideBanners[0]?.ratio);
-  const heroProducts = hot.map((p) => ({
+  const heroProducts = await Promise.all(hot.map(async (p) => ({
     slug: p.slug,
     nameBn: p.nameBn,
-    summaryBn: p.summaryBn,
+    summaryBn: await getPlainText(p.summaryBn),
     art: p.art,
     artColor: p.artColor,
     image: p.images[0]?.url ?? null,
-  }));
+  })));
 
   return (
     <>
@@ -96,10 +96,10 @@ export default async function HomePage() {
           <h2 className="mb-6 text-center text-2xl font-bold md:mb-8 md:text-4xl">
             আমাদের <span className="circled font-display font-normal">ক্যাটাগরি</span>
           </h2>
-          <div className="flex flex-wrap justify-center gap-x-2 gap-y-4 md:gap-x-8">
+          <div className="flex flex-wrap justify-center gap-x-3 gap-y-4 md:gap-x-8">
             {categories.map((c) => (
-              <Link key={c.id} href={`/collection/${c.slug}`} className="group flex w-[calc((100%-2rem)/5)] max-w-20 flex-col items-center text-center md:w-28 md:max-w-none">
-                <CategoryTile category={c} sizes="80px" className="w-full transition group-hover:border-paddy" />
+              <Link key={c.id} href={`/collection/${c.slug}`} className="group flex w-[calc((100%-3rem)/5)] max-w-20 flex-col items-center text-center md:w-28 md:max-w-none">
+                <CategoryTile category={c} sizes="(min-width: 768px) 112px, 80px" className="w-full" />
                 <span className="mt-2 text-sm font-semibold leading-tight md:text-base">{c.nameBn}</span>
                 <span className="font-latin text-[10px] uppercase tracking-wide text-ink-soft md:text-[11px]">{c.nameEn}</span>
               </Link>

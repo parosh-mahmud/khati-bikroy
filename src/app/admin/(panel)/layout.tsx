@@ -3,6 +3,7 @@ import Link from "next/link";
 import { Suspense } from "react";
 import { logout } from "@/app/admin/actions";
 import { requireAdmin } from "@/lib/auth";
+import { db } from "@/lib/db";
 import { AdminMenu } from "@/components/admin/AdminMenu";
 
 // Admin pages read cookies + live DB data on every request; instant
@@ -32,6 +33,16 @@ async function SuperAdminLink() {
   return me.role === "SUPER_ADMIN" ? <Link href="/admin/admins" className={linkCls}>Admins</Link> : null;
 }
 
+async function ReviewsLink() {
+  await requireAdmin();
+  const waiting = await db.review.count({ where: { status: "PENDING" } });
+  return (
+    <Link href="/admin/reviews" className={linkCls}>
+      Reviews{waiting > 0 && <span className="ml-2 rounded-full bg-clay px-2 py-0.5 text-xs font-bold text-white" aria-label={`${waiting} waiting`}>{waiting}</span>}
+    </Link>
+  );
+}
+
 export default function AdminLayout({ children }: LayoutProps<"/admin">) {
   return (
     <div className="flex min-h-screen flex-1 flex-col bg-gray-50 font-latin text-gray-900 md:flex-row print:block print:bg-white">
@@ -41,6 +52,9 @@ export default function AdminLayout({ children }: LayoutProps<"/admin">) {
               {n.label}
             </Link>
           ))}
+          <Suspense fallback={<Link href="/admin/reviews" className={linkCls}>Reviews</Link>}>
+            <ReviewsLink />
+          </Suspense>
           <Suspense fallback={null}>
             <SuperAdminLink />
           </Suspense>

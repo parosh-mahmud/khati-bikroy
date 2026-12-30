@@ -1,7 +1,7 @@
 import Image from "next/image";
 import { ProductArt } from "@/components/art/ProductArt";
 
-/** A category's picture, or its drawing, in the middle of a white rounded tile. Give the size with className. */
+/** A category's picture filling a circle, or its drawing when it has none. Give the size with className. */
 export function CategoryTile({ category, sizes, eager = false, className = "" }: {
   category: { imageUrl: string | null; art: string };
   sizes: string;
@@ -9,14 +9,12 @@ export function CategoryTile({ category, sizes, eager = false, className = "" }:
   className?: string;
 }) {
   return (
-    <span className={`grid aspect-square place-items-center rounded-[24%] border border-sand-dark bg-white shadow-sm ${className}`}>
-      <span className="relative grid h-[66%] w-[66%] place-items-center transition duration-300 group-hover:scale-110">
-        {category.imageUrl ? (
-          <Image src={category.imageUrl} alt="" fill loading={eager ? "eager" : "lazy"} sizes={sizes} className="rounded-[12%] object-contain" />
-        ) : (
-          <ProductArt art={category.art} backdrop={false} className="h-full w-full" />
-        )}
-      </span>
+    <span className={`relative grid aspect-square place-items-center overflow-hidden rounded-full bg-gradient-to-b from-white to-sand shadow-[0_6px_16px_-4px_rgb(27_71_41/0.35)] ring-[3px] ring-white transition duration-300 group-hover:-translate-y-1 group-hover:ring-turmeric ${className}`}>
+      {category.imageUrl ? (
+        <Image src={category.imageUrl} alt="" fill loading={eager ? "eager" : "lazy"} sizes={sizes} className="object-cover transition duration-300 group-hover:scale-105" />
+      ) : (
+        <ProductArt art={category.art} backdrop={false} className="h-[76%] w-[76%] transition duration-300 group-hover:scale-105" />
+      )}
     </span>
   );
 }

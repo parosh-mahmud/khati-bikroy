@@ -58,7 +58,7 @@ async function CollectionContent({ params }: { params: PageProps<"/collection/[s
             {category.taglineBn && <p className="mt-3 max-w-lg text-ink-soft md:mt-4 md:text-lg">{category.taglineBn}</p>}
             <p className="mt-2 text-sm text-ink-soft">{bn(products.length)}টি পণ্য</p>
           </div>
-          <CategoryTile category={category} eager sizes="(min-width: 768px) 106px, 54px" className="w-20 shrink-0 md:w-40" />
+          <CategoryTile category={category} eager sizes="(min-width: 768px) 160px, 80px" className="w-20 shrink-0 md:w-40" />
         </Container>
       </section>
       <Container className="py-6 md:py-10">
