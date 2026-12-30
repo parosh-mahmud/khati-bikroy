@@ -21,7 +21,6 @@ export type ProductFormValue = {
   categoryId: string;
   summaryBn: string;
   descriptionBn: string;
-  brand: string;
   art: string;
   artColor: string;
   isFeatured: boolean;
@@ -46,7 +45,6 @@ export function ProductForm({
     categoryId: initial?.categoryId ?? categories[0]?.id ?? "",
     summaryBn: initial?.summaryBn ?? "",
     descriptionBn: initial?.descriptionBn ?? "",
-    brand: initial?.brand ?? "",
     art: initial?.art ?? "jar",
     artColor: initial?.artColor ?? "#C4532E",
     isFeatured: initial?.isFeatured ?? false,
@@ -157,10 +155,6 @@ export function ProductForm({
                   </option>
                 ))}
               </select>
-            </label>
-            <label className="text-sm">
-              <span className="mb-1 block font-medium">Brand (ব্র্যান্ড, optional)</span>
-              <input className={inputCls} value={f.brand} maxLength={60} onChange={(e) => set("brand", e.target.value)} placeholder="যেমন: খাঁটি বিক্রয়" />
             </label>
             <label className="text-sm">
               <span className="mb-1 block font-medium">Sort order</span>

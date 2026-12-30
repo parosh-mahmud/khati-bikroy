@@ -115,7 +115,6 @@ export async function searchProducts(query: string) {
         { nameEn: { contains: q, mode: "insensitive" } },
         { nameBn: { contains: q, mode: "insensitive" } },
         { summaryBn: { contains: q, mode: "insensitive" } },
-        { brand: { contains: q, mode: "insensitive" } },
         { category: { nameBn: { contains: q, mode: "insensitive" } } },
         { category: { nameEn: { contains: q, mode: "insensitive" } } },
       ],

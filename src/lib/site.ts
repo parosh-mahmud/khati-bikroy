@@ -1,3 +1,5 @@
+import { bn } from "./format";
+
 export const site = {
   nameBn: "খাঁটি বিক্রয়",
   nameEn: "KhatiBikroy",
@@ -16,12 +18,9 @@ export const site = {
   },
 };
 
-/** Delivery is free on every order. Set to false to bring back the charges below. */
-export const FREE_DELIVERY: boolean = true;
-
-/** Delivery areas, and what they cost (taka) when delivery is not free. */
+/** Delivery areas and what each costs in taka; 0 is free. The customer picks one when ordering. */
 export const delivery = {
-  INSIDE_JASHORE: { labelBn: "যশোরের ভিতরে", labelEn: "Inside Jashore", charge: 70, days: "১-২ দিন" },
+  INSIDE_JASHORE: { labelBn: "যশোরের ভিতরে", labelEn: "Inside Jashore", charge: 0, days: "১-২ দিন" },
   OUTSIDE_JASHORE: { labelBn: "যশোরের বাইরে", labelEn: "Outside Jashore", charge: 130, days: "২-৪ দিন" },
 } as const;
 
@@ -32,11 +31,15 @@ const pastAreas: Record<string, string> = { INSIDE_DHAKA: "Inside Dhaka", OUTSID
 
 export const areaLabel = (area: string) => delivery[area as DeliveryArea]?.labelEn ?? pastAreas[area] ?? area;
 
-/** Without FREE_DELIVERY, orders from this amount still get free delivery. */
-export const FREE_SHIPPING_THRESHOLD = 2500;
+export const deliveryChargeFor = (area: DeliveryArea): number => delivery[area].charge;
 
-export const deliveryChargeFor = (subtotal: number, area: DeliveryArea) =>
-  FREE_DELIVERY || subtotal >= FREE_SHIPPING_THRESHOLD ? 0 : delivery[area].charge;
+/** A saved customer's area as one we offer today. The old Dhaka areas are all outside Jashore. */
+export const currentArea = (area: string): DeliveryArea => (area in delivery ? (area as DeliveryArea) : "OUTSIDE_JASHORE");
+
+const chargeBn = (area: DeliveryArea) => (delivery[area].charge ? `৳${bn(delivery[area].charge)}` : "ফ্রি");
+
+/** The delivery rule in one line, for customers. */
+export const deliveryNote = `যশোরে ডেলিভারি ${chargeBn("INSIDE_JASHORE")}, যশোরের বাইরে ${chargeBn("OUTSIDE_JASHORE")}`;
 
 export const ORDER_STATUSES = [
   "PENDING",

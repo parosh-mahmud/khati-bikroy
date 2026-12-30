@@ -1,7 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import logoMark from "@/assets/logo-mark.png";
-import { FREE_DELIVERY, site } from "@/lib/site";
+import { site } from "@/lib/site";
 
 /* ---------- Icons (stroke icons, currentColor) ---------- */
 
@@ -110,9 +110,7 @@ export function Logo({ light = false }: { light?: boolean }) {
 
 export const trustItems = [
   { icon: "cash", bn: "ক্যাশ অন ডেলিভারি", en: "Cash on delivery" },
-  FREE_DELIVERY
-    ? { icon: "truck", bn: "সারাদেশে ফ্রি ডেলিভারি", en: "Free nationwide delivery" }
-    : { icon: "truck", bn: "সারাদেশে দ্রুত ডেলিভারি", en: "Nationwide delivery" },
+  { icon: "truck", bn: "সারাদেশে ডেলিভারি", en: "Nationwide delivery" },
   { icon: "leaf", bn: "সরাসরি উৎস থেকে", en: "Direct from source" },
   { icon: "shield", bn: "মান নিশ্চিত, না হলে ফেরত", en: "Quality guaranteed" },
 ];

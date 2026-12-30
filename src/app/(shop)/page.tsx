@@ -1,4 +1,3 @@
-import Image from "next/image";
 import Link from "next/link";
 import { ProductArt } from "@/components/art/ProductArt";
 import { VillageScene } from "@/components/art/VillageScene";
@@ -6,6 +5,7 @@ import { BannerSlider } from "@/components/shop/BannerSlider";
 import { HeroStories } from "@/components/shop/HeroStories";
 import { Container, Icon, TrustBadges } from "@/components/shop/Misc";
 import { ProductGrid } from "@/components/shop/ProductCard";
+import { CategoryTile } from "@/components/shop/CategoryTile";
 import { SectionHeading } from "@/components/shop/SectionHeading";
 import { getAllProducts, getBanners, getCategories, getFeaturedProducts } from "@/lib/data";
 import { slotRatio } from "@/lib/banners";
@@ -96,18 +96,12 @@ export default async function HomePage() {
           <h2 className="mb-6 text-center text-2xl font-bold md:mb-8 md:text-4xl">
             আমাদের <span className="circled font-display font-normal">ক্যাটাগরি</span>
           </h2>
-          <div className="flex flex-wrap justify-center gap-x-4 gap-y-5 md:gap-10">
+          <div className="flex flex-wrap justify-center gap-x-2 gap-y-4 md:gap-x-8">
             {categories.map((c) => (
-              <Link key={c.id} href={`/collection/${c.slug}`} className="group flex w-[calc((100%-2rem)/3)] flex-col items-center text-center sm:w-32 md:w-40">
-                <span className="relative grid aspect-square w-full place-items-center overflow-hidden rounded-full bg-sand ring-2 ring-transparent transition group-hover:ring-turmeric">
-                  {c.imageUrl ? (
-                    <Image src={c.imageUrl} alt="" fill sizes="(min-width: 768px) 160px, 128px" className="object-cover transition group-hover:scale-110" />
-                  ) : (
-                    <ProductArt art={c.art} backdrop={false} className="h-[80%] w-[80%] transition group-hover:scale-110" />
-                  )}
-                </span>
-                <span className="mt-3 font-semibold leading-tight">{c.nameBn}</span>
-                <span className="font-latin text-[11px] uppercase tracking-wider text-ink-soft">{c.nameEn}</span>
+              <Link key={c.id} href={`/collection/${c.slug}`} className="group flex w-[calc((100%-2rem)/5)] max-w-20 flex-col items-center text-center md:w-28 md:max-w-none">
+                <CategoryTile category={c} sizes="80px" className="w-full transition group-hover:border-paddy" />
+                <span className="mt-2 text-sm font-semibold leading-tight md:text-base">{c.nameBn}</span>
+                <span className="font-latin text-[10px] uppercase tracking-wide text-ink-soft md:text-[11px]">{c.nameEn}</span>
               </Link>
             ))}
           </div>

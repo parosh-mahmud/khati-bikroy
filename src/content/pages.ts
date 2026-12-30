@@ -1,4 +1,4 @@
-import { delivery, FREE_DELIVERY, FREE_SHIPPING_THRESHOLD, site } from "@/lib/site";
+import { delivery, deliveryNote, site } from "@/lib/site";
 
 type Block = { h?: string; p?: string; list?: string[] };
 export type InfoPage = { title: string; titleEn: string; blocks: Block[] };
@@ -64,17 +64,9 @@ export const infoPages: Record<string, InfoPage> = {
     blocks: [
       {
         list: [
-          ...(FREE_DELIVERY
-            ? [
-                "সব অর্ডারে সারাদেশে ডেলিভারি ফ্রি",
-                `${delivery.INSIDE_JASHORE.labelBn}: ${delivery.INSIDE_JASHORE.days}`,
-                `${delivery.OUTSIDE_JASHORE.labelBn}: ${delivery.OUTSIDE_JASHORE.days}`,
-              ]
-            : [
-                `${delivery.INSIDE_JASHORE.labelBn}: ৳${delivery.INSIDE_JASHORE.charge}, ${delivery.INSIDE_JASHORE.days}`,
-                `${delivery.OUTSIDE_JASHORE.labelBn}: ৳${delivery.OUTSIDE_JASHORE.charge}, ${delivery.OUTSIDE_JASHORE.days}`,
-                `৳${FREE_SHIPPING_THRESHOLD} বা তার বেশি অর্ডারে ডেলিভারি ফ্রি`,
-              ]),
+          deliveryNote,
+          `${delivery.INSIDE_JASHORE.labelBn}: ${delivery.INSIDE_JASHORE.days}`,
+          `${delivery.OUTSIDE_JASHORE.labelBn}: ${delivery.OUTSIDE_JASHORE.days}`,
           "মাছ, মাংস, দুধ ও ডিম পচনশীল — তাই এগুলোর ডেলিভারির সময় ফোনে জানিয়ে দেওয়া হয়",
         ],
       },

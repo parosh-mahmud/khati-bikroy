@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useEffect } from "react";
 import { bn, taka } from "@/lib/format";
-import { FREE_DELIVERY, FREE_SHIPPING_THRESHOLD } from "@/lib/site";
+import { deliveryNote } from "@/lib/site";
 import { cartSubtotal, useCart, type CartItem } from "@/store/cart";
 import { Icon } from "./Misc";
 import { OrderForm } from "./OrderForm";
@@ -123,20 +123,6 @@ function CartLines({ editable = true }: { editable?: boolean }) {
   );
 }
 
-function FreeShippingBar({ subtotal }: { subtotal: number }) {
-  if (FREE_DELIVERY) return <p className="rounded-2xl bg-paddy-light p-4 text-sm font-bold">🚚 সব অর্ডারে ডেলিভারি ফ্রি</p>;
-  const left = FREE_SHIPPING_THRESHOLD - subtotal;
-  const pct = Math.min(100, (subtotal / FREE_SHIPPING_THRESHOLD) * 100);
-  return (
-    <div className="rounded-2xl bg-paddy-light p-4 text-sm">
-      <p>{left > 0 ? <>আর মাত্র <b>{taka(left)}</b> কিনলেই ফ্রি ডেলিভারি!</> : <b>🎉 আপনি ফ্রি ডেলিভারি পাচ্ছেন</b>}</p>
-      <div className="mt-2 h-2 overflow-hidden rounded-full bg-white">
-        <div className="h-full rounded-full bg-paddy transition-all" style={{ width: `${pct}%` }} />
-      </div>
-    </div>
-  );
-}
-
 export function CartView() {
   const items = useCart((s) => s.items);
   const hydrated = useCart((s) => s.hydrated);
@@ -150,13 +136,13 @@ export function CartView() {
         <CartLines />
       </div>
       <aside className="space-y-4 lg:sticky lg:top-36 lg:self-start">
-        <FreeShippingBar subtotal={subtotal} />
+        <p className="rounded-2xl bg-paddy-light p-4 text-sm font-bold">🚚 {deliveryNote}</p>
         <div className="rounded-3xl bg-white p-5 ring-1 md:p-6 ring-sand-dark/50">
           <div className="flex justify-between text-sm">
             <span className="text-ink-soft">সাবটোটাল</span>
             <span className="text-2xl font-bold">{taka(subtotal)}</span>
           </div>
-          <p className="mt-1 text-xs text-ink-soft">{FREE_DELIVERY ? "ডেলিভারি চার্জ নেই" : "ডেলিভারি চার্জ চেকআউটে যোগ হবে"}</p>
+          <p className="mt-1 text-xs text-ink-soft">চেকআউটে ডেলিভারি এলাকা বাছুন</p>
           <Link href="/checkout" className="mt-5 flex h-14 items-center justify-center rounded-xl bg-turmeric text-lg font-bold text-ink hover:bg-turmeric-dark">
             চেকআউট করুন →
           </Link>

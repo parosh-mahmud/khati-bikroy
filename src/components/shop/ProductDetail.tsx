@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { ProductArt } from "@/components/art/ProductArt";
 import { bn, taka } from "@/lib/format";
-import { FREE_DELIVERY, site, whatsappLink } from "@/lib/site";
+import { deliveryNote, site, whatsappLink } from "@/lib/site";
 import { AddToCartButton } from "./AddToCartButton";
 import { Icon, WhatsAppIcon } from "./Misc";
 import { OrderNowButton } from "./OrderNowButton";
@@ -19,7 +19,6 @@ export type DetailProduct = {
   summaryBn: string | null;
   /** already cleaned on the server */
   descriptionHtml: string;
-  brand: string | null;
   art: string;
   artColor: string;
   categoryNameBn: string;
@@ -117,7 +116,6 @@ export function ProductDetail({ product }: { product: DetailProduct }) {
       <div>
         <p className="text-sm text-ink-soft">
           {product.categoryNameBn}
-          {product.brand && <> · ব্র্যান্ড: <span className="font-semibold text-paddy">{product.brand}</span></>}
         </p>
         <h1 className="mt-1 text-2xl font-bold leading-tight md:mt-2 md:text-4xl">
           {product.nameBn}
@@ -130,11 +128,9 @@ export function ProductDetail({ product }: { product: DetailProduct }) {
           </div>
         )}
 
-        {FREE_DELIVERY && (
-          <p className="mt-4 inline-flex items-center gap-2 rounded-full bg-paddy-light px-4 py-2 text-sm font-bold text-paddy">
-            <Icon name="truck" className="h-4 w-4" /> সারাদেশে ফ্রি ডেলিভারি
-          </p>
-        )}
+        <p className="mt-4 inline-flex items-center gap-2 rounded-full bg-paddy-light px-4 py-2 text-sm font-bold text-paddy">
+          <Icon name="truck" className="h-4 w-4 shrink-0" /> {deliveryNote}
+        </p>
         {product.summaryBn && <p className="mt-5 leading-relaxed text-ink-soft">{product.summaryBn}</p>}
 
         <div className="mt-6">
@@ -245,7 +241,7 @@ export function ProductDetail({ product }: { product: DetailProduct }) {
             )
           ) : (
             <ul className="list-disc space-y-1 pl-5 text-sm text-ink-soft">
-              {FREE_DELIVERY && <li className="font-semibold text-paddy">সব অর্ডারে ডেলিভারি ফ্রি।</li>}
+              <li className="font-semibold text-paddy">{deliveryNote}।</li>
               <li>যশোরের ভিতরে ১-২ দিন, যশোরের বাইরে ২-৪ দিনে ডেলিভারি।</li>
               <li>ডেলিভারিম্যানের সামনে পণ্য দেখে নিয়ে মূল্য পরিশোধ করুন।</li>
               <li>পণ্যে সমস্যা থাকলে সাথে সাথে ফেরত দিন — কোনো প্রশ্ন ছাড়াই।</li>

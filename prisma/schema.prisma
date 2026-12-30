@@ -39,7 +39,7 @@ model Product {
   summaryBn     String?
   descriptionBn String?
   origin        String? // no longer shown or edited; kept so old values aren't lost
-  brand         String?
+  brand         String? // same as origin
   art           String           @default("jar") // fallback illustration key
   artColor      String           @default("#C4532E")
   isFeatured    Boolean          @default(false) // best seller

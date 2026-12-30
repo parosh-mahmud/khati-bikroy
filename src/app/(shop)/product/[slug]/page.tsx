@@ -69,7 +69,7 @@ async function ProductContent({ params }: { params: PageProps<"/product/[slug]">
     "@type": "Product",
     name: bothNames(product),
     description: product.summaryBn,
-    brand: { "@type": "Brand", name: product.brand || site.nameEn },
+    brand: { "@type": "Brand", name: site.nameEn },
     offers: product.variants.map((v) => ({
       "@type": "Offer",
       priceCurrency: "BDT",
@@ -102,7 +102,6 @@ async function ProductContent({ params }: { params: PageProps<"/product/[slug]">
             nameEn: product.nameEn,
             summaryBn: product.summaryBn,
             descriptionHtml,
-            brand: product.brand,
             art: product.art,
             artColor: product.artColor,
             categoryNameBn: product.category.nameBn,

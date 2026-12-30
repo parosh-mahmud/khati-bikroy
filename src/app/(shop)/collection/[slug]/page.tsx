@@ -1,10 +1,9 @@
 import type { Metadata } from "next";
-import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
-import { ProductArt } from "@/components/art/ProductArt";
 import { VillageScene } from "@/components/art/VillageScene";
+import { CategoryTile } from "@/components/shop/CategoryTile";
 import { Container } from "@/components/shop/Misc";
 import { ProductGrid } from "@/components/shop/ProductCard";
 import { getCategoryBySlug, getCategorySlugs, getProductsByCategory } from "@/lib/data";
@@ -59,13 +58,7 @@ async function CollectionContent({ params }: { params: PageProps<"/collection/[s
             {category.taglineBn && <p className="mt-3 max-w-lg text-ink-soft md:mt-4 md:text-lg">{category.taglineBn}</p>}
             <p className="mt-2 text-sm text-ink-soft">{bn(products.length)}টি পণ্য</p>
           </div>
-          {category.imageUrl ? (
-            <span className="relative h-28 w-28 shrink-0 overflow-hidden rounded-full ring-4 ring-white md:h-48 md:w-48">
-              <Image src={category.imageUrl} alt={category.nameBn} fill loading="eager" sizes="(min-width: 768px) 192px, 112px" className="object-cover" />
-            </span>
-          ) : (
-            <ProductArt art={category.art} backdrop={false} className="hidden h-48 w-48 shrink-0 md:block" />
-          )}
+          <CategoryTile category={category} eager sizes="(min-width: 768px) 106px, 54px" className="w-20 shrink-0 md:w-40" />
         </Container>
       </section>
       <Container className="py-6 md:py-10">

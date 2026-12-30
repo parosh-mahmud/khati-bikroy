@@ -94,7 +94,6 @@ const productSchema = z.object({
   categoryId: z.string().min(1, "ক্যাটাগরি বাছুন"),
   summaryBn: z.string().trim().optional(),
   descriptionBn: z.string().max(50_000, "Description is too long").optional(),
-  brand: z.string().trim().max(60, "Brand is too long").optional(),
   art: z.string().default("jar"),
   artColor: z.string().regex(/^#[0-9a-fA-F]{6}$/).default("#C4532E"),
   isFeatured: z.boolean(),
@@ -132,7 +131,6 @@ export async function saveProduct(_prev: ActionState, formData: FormData): Promi
     ...data,
     summaryBn: data.summaryBn || null,
     descriptionBn: descriptionToHtml(data.descriptionBn) || null,
-    brand: data.brand || null,
   };
 
   const slugTaken = await db.product.findFirst({ where: { slug: clean.slug, NOT: id ? { id } : undefined } });

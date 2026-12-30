@@ -6,7 +6,7 @@ import { createManualOrder, type ManualOrderPayload } from "@/app/admin/actions"
 import { lookupCustomer } from "@/app/admin/customer-actions";
 import type { CustomerRow } from "@/lib/customers";
 import { formatDate, normalizePhone, toLatinDigits } from "@/lib/format";
-import { delivery, deliveryChargeFor, MANUAL_ORDER_SOURCES, PAYMENT_METHODS, paymentMethodLabel, sourceLabel, type DeliveryArea } from "@/lib/site";
+import { currentArea, delivery, deliveryChargeFor, MANUAL_ORDER_SOURCES, PAYMENT_METHODS, paymentMethodLabel, sourceLabel, type DeliveryArea } from "@/lib/site";
 import { btnGhost, btnPrimary, Card, inputCls } from "./AdminUI";
 
 type ManualSource = ManualOrderPayload["source"];
@@ -24,7 +24,7 @@ export function ManualOrderForm({ options, initialCustomer }: { options: Option[
     name: initialCustomer?.name ?? "",
     phone: initialCustomer?.phone ?? "",
     address: initialCustomer?.address ?? "",
-    area: (initialCustomer?.area ?? "INSIDE_JASHORE") as DeliveryArea,
+    area: currentArea(initialCustomer?.area ?? "INSIDE_JASHORE"),
     note: "",
     source: "PHONE" as ManualSource,
     status: "CONFIRMED" as "PENDING" | "CONFIRMED",
@@ -46,7 +46,7 @@ export function ManualOrderForm({ options, initialCustomer }: { options: Option[
 
   const applySaved = (c: CustomerRow) => {
     filled.current = c;
-    setF((p) => ({ ...p, name: c.name, address: c.address, area: c.area as DeliveryArea }));
+    setF((p) => ({ ...p, name: c.name, address: c.address, area: currentArea(c.area) }));
   };
 
   async function changePhone(value: string) {
@@ -77,7 +77,7 @@ export function ManualOrderForm({ options, initialCustomer }: { options: Option[
       ...p,
       name: p.name === (before?.name ?? "") ? (found?.name ?? "") : p.name,
       address: p.address === (before?.address ?? "") ? (found?.address ?? "") : p.address,
-      area: p.area === (before?.area ?? "INSIDE_JASHORE") ? ((found?.area ?? "INSIDE_JASHORE") as DeliveryArea) : p.area,
+      area: p.area === currentArea(before?.area ?? "INSIDE_JASHORE") ? currentArea(found?.area ?? "INSIDE_JASHORE") : p.area,
     }));
   }
 
@@ -92,7 +92,7 @@ export function ManualOrderForm({ options, initialCustomer }: { options: Option[
 
   const rows = lines.map((l) => ({ ...l, option: options.find((o) => o.id === l.variantId)! }));
   const subtotal = rows.reduce((s, r) => s + r.option.price * Number(r.quantity), 0);
-  const autoDelivery = deliveryChargeFor(subtotal, f.area);
+  const autoDelivery = deliveryChargeFor(f.area);
   const deliveryCharge = f.deliveryCharge === "" ? autoDelivery : Number(f.deliveryCharge);
   const discount = Number(f.discount);
   const total = subtotal + deliveryCharge - discount;
@@ -146,7 +146,7 @@ export function ManualOrderForm({ options, initialCustomer }: { options: Option[
               <select className={inputCls} value={f.area} onChange={(e) => set("area", e.target.value as DeliveryArea)}>
                 {Object.entries(delivery).map(([key, d]) => (
                   <option key={key} value={key}>
-                    {d.labelBn} · {d.labelEn}
+                    {d.labelBn} · {d.labelEn} — {d.charge ? tk(d.charge) : "Free"}
                   </option>
                 ))}
               </select>

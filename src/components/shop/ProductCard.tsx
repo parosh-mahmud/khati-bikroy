@@ -1,6 +1,5 @@
 import Link from "next/link";
 import type { ProductWithRelations } from "@/lib/data";
-import { FREE_DELIVERY } from "@/lib/site";
 import { AddToCartButton } from "./AddToCartButton";
 import { OrderNowButton } from "./OrderNowButton";
 import { Price, SaveBadge } from "./Price";
@@ -22,11 +21,6 @@ export function ProductCard({ product }: { product: ProductWithRelations }) {
           <ProductImage whole image={image} alt={product.nameBn} art={product.art} artColor={product.artColor} />
         </div>
         <SaveBadge price={v.price} comparePrice={v.comparePrice} />
-        {product.brand && (
-          <span className="absolute bottom-3 left-3 max-w-[calc(100%-1.5rem)] truncate rounded-full bg-cream/90 px-2.5 py-1 text-[11px] font-medium text-paddy backdrop-blur">
-            {product.brand}
-          </span>
-        )}
       </Link>
 
       <div className="mt-3 flex flex-1 flex-col">
@@ -37,7 +31,7 @@ export function ProductCard({ product }: { product: ProductWithRelations }) {
         <div className="mt-1.5">
           <Price price={v.price} comparePrice={v.comparePrice} />
         </div>
-        <p className="mt-1 text-xs text-ink-soft">{v.label}{product.variants.length > 1 ? " থেকে" : ""}{FREE_DELIVERY && <span className="font-semibold text-paddy"> · ফ্রি ডেলিভারি</span>}</p>
+        <p className="mt-1 text-xs text-ink-soft">{v.label}{product.variants.length > 1 ? " থেকে" : ""}</p>
         <div className="mt-auto grid gap-2 pt-3 sm:grid-cols-2">
           <AddToCartButton
             variant="outline"

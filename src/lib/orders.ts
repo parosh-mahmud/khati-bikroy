@@ -17,7 +17,7 @@ export const orderInputSchema = z.object({
       return p;
     }),
   address: z.string().trim().min(8, "পূর্ণ ঠিকানা লিখুন").max(300),
-  area: z.enum(["INSIDE_JASHORE", "OUTSIDE_JASHORE"]),
+  area: z.enum(["INSIDE_JASHORE", "OUTSIDE_JASHORE"], "ডেলিভারি এলাকা বাছুন"),
   note: z.string().trim().max(300).optional().or(z.literal("")),
   items: z
     .array(
@@ -97,7 +97,7 @@ export async function createOrder(raw: unknown, manual?: ManualOrder) {
     });
 
     const subtotal = lines.reduce((s, l) => s + l.lineTotal, 0);
-    const deliveryCharge = manual?.deliveryCharge ?? deliveryChargeFor(subtotal, input.area);
+    const deliveryCharge = manual?.deliveryCharge ?? deliveryChargeFor(input.area);
     const discount = manual?.discount ?? 0;
     if (discount > subtotal) throw new OrderError("ছাড় পণ্যের দামের চেয়ে বেশি হতে পারে না।");
 

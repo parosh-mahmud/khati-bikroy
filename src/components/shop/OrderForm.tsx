@@ -20,16 +20,22 @@ const inputCls =
 
 export function OrderForm({ items, onPlaced }: Props) {
   const router = useRouter();
-  const [area, setArea] = useState<DeliveryArea>("INSIDE_JASHORE");
+  // the customer has to choose: the charge depends on it
+  const [area, setArea] = useState<DeliveryArea | null>(null);
   const [submitting, setSubmitting] = useState(false);
   const [errors, setErrors] = useState<FieldErrors>({});
 
   const subtotal = items.reduce((s, i) => s + i.qty * i.price, 0);
-  const deliveryCharge = deliveryChargeFor(subtotal, area);
-  const total = subtotal + deliveryCharge;
+  const deliveryCharge = area ? deliveryChargeFor(area) : null;
+  const total = subtotal + (deliveryCharge ?? 0);
 
   async function onSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
+    if (!area) {
+      setErrors({ area: "ডেলিভারি এলাকা বাছুন" });
+      e.currentTarget.querySelector<HTMLInputElement>('input[name="area"]')?.focus();
+      return;
+    }
     const fd = new FormData(e.currentTarget);
     setSubmitting(true);
     setErrors({});
@@ -60,7 +66,7 @@ export function OrderForm({ items, onPlaced }: Props) {
     }
   }
 
-  const waText = `আমি অর্ডার করতে চাই:\n${items.map((i) => `• ${i.nameBn} (${i.label}) × ${i.qty}`).join("\n")}`;
+  const waText = `আমি অর্ডার করতে চাই:\n${items.map((i) => `• ${i.nameBn} (${i.label}) × ${i.qty}`).join("\n")}${area ? `\nডেলিভারি: ${delivery[area].labelBn}` : ""}`;
 
   return (
     <form onSubmit={onSubmit} className="space-y-5" noValidate>
@@ -84,7 +90,7 @@ export function OrderForm({ items, onPlaced }: Props) {
       </label>
 
       <fieldset>
-        <legend className="mb-1.5 text-sm font-semibold">ডেলিভারি এলাকা</legend>
+        <legend className="mb-1.5 text-sm font-semibold">ডেলিভারি এলাকা বাছুন <span className="font-latin text-xs font-normal text-ink-soft">Delivery area</span></legend>
         <div className="grid gap-3 sm:grid-cols-2">
           {(Object.keys(delivery) as DeliveryArea[]).map((key) => {
             const d = delivery[key];
@@ -93,21 +99,25 @@ export function OrderForm({ items, onPlaced }: Props) {
               <label
                 key={key}
                 className={`flex cursor-pointer items-center justify-between rounded-xl border-2 px-4 py-3 transition ${
-                  checked ? "border-paddy bg-paddy-light" : "border-sand-dark bg-white"
+                  checked ? "border-paddy bg-paddy-light" : errors.area ? "border-clay bg-white" : "border-sand-dark bg-white"
                 }`}
               >
                 <span className="flex items-center gap-3">
-                  <input type="radio" name="area" value={key} checked={checked} onChange={() => setArea(key)} className="accent-paddy" />
+                  <input type="radio" name="area" value={key} checked={checked} onChange={() => {
+                      setArea(key);
+                      setErrors((p) => ({ ...p, area: undefined }));
+                    }} className="accent-paddy" />
                   <span>
                     <span className="block text-sm font-semibold">{d.labelBn}</span>
                     <span className="text-xs text-ink-soft">{d.days}</span>
                   </span>
                 </span>
-                <span className="font-bold">{deliveryChargeFor(subtotal, key) === 0 ? "ফ্রি" : taka(deliveryChargeFor(subtotal, key))}</span>
+                <span className="font-bold">{d.charge ? taka(d.charge) : "ফ্রি"}</span>
               </label>
             );
           })}
         </div>
+        {errors.area && <p role="alert" className="mt-1.5 text-sm text-clay">{errors.area}</p>}
       </fieldset>
 
       <label className="block">
@@ -130,7 +140,7 @@ export function OrderForm({ items, onPlaced }: Props) {
         </div>
         <div className="flex justify-between">
           <span className="text-ink-soft">ডেলিভারি চার্জ</span>
-          <span className={deliveryCharge === 0 ? "font-bold text-paddy" : ""}>{deliveryCharge === 0 ? "ফ্রি" : taka(deliveryCharge)}</span>
+          <span className={deliveryCharge === 0 ? "font-bold text-paddy" : ""}>{deliveryCharge === null ? "এলাকা বাছুন" : deliveryCharge === 0 ? "ফ্রি" : taka(deliveryCharge)}</span>
         </div>
         <div className="flex items-end justify-between border-t border-sand-dark pt-3">
           <span className="font-semibold">মোট</span>
